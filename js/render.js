@@ -687,7 +687,11 @@ function buildSection(char, idx) {
   [ROW_1_SLOTS, ROW_2_SLOTS].forEach(rowSlots => {
     const summaryRow = document.createElement('div');
     summaryRow.className = 'summary-row';
-    rowSlots.forEach(slot => summaryRow.appendChild(buildSummaryChip(char, slot)));
+    rowSlots.forEach(slot => {
+      const mini = buildPotentialCell(slot);
+      mini.classList.add('pot-mini');
+      summaryRow.append(buildSummaryChip(char, slot), mini);
+    });
     summary.appendChild(summaryRow);
   });
 

@@ -156,11 +156,10 @@ function toggleAll() {
   if (typeof updateToggleBtn === 'function') updateToggleBtn();
 }
 
-/** Swaps one character's gear between the Starforce and Potential views. */
+/** Swaps one character's gear to the next view: Starforce, Potential, then Bonus Potential on Interactive worlds. */
 function toggleGearView(idx) {
   const char = chars[idx];
-  if (char.gearView === 'potential') delete char.gearView;
-  else char.gearView = 'potential';
+  char.gearView = getNextGearView(char);
   save();
   closeIAPanel();
   hidePotentialTooltip();

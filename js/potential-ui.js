@@ -13,42 +13,78 @@ function buildPotentialCell(slot) {
   return cell;
 }
 
-/** Shows the gear view saved on the character: class, button and cells. */
+/** Gear views a character can swap through. */
+function getGearViews(char) {
+  return hasBonusPotential(char) ? ['starforce', 'potential', 'bonus'] : ['starforce', 'potential'];
+}
+
+/** The character's current gear view. Bonus falls back to Potential after a move to a Heroic world. */
+function getGearView(char) {
+  if (char.gearView === 'bonus') return hasBonusPotential(char) ? 'bonus' : 'potential';
+  return char.gearView === 'potential' ? 'potential' : 'starforce';
+}
+
+function getNextGearView(char) {
+  const views = getGearViews(char);
+  return views[(views.indexOf(getGearView(char)) + 1) % views.length];
+}
+
+/** Shows the character's gear view: classes, button and cells. */
 function applyGearView(section, char) {
-  const on = char.gearView === 'potential';
+  const view = getGearView(char);
+  const on = view !== 'starforce';
   section.classList.toggle('potential-view', on);
+  section.classList.toggle('bonus-view', view === 'bonus');
   const btn = section.querySelector('.gear-view-btn');
-  btn.title = on ? 'Show Starforce' : 'Show Potential';
+  btn.title = 'Show ' + { starforce: 'Starforce', potential: 'Potential', bonus: 'Bonus Potential' }[getNextGearView(char)];
   btn.setAttribute('aria-label', btn.title);
   if (on) SLOTS.forEach(slot => syncPotentialCells(section, slot));
 }
 
-/** Redraws the lines of one slot (expanded and compact). Does nothing in the Starforce view. */
+/** Redraws the lines of one slot (expanded, compact and collapsed). Does nothing in the Starforce view. */
 function syncPotentialCells(section, slot) {
   if (!section.classList.contains('potential-view')) return;
   const char = chars[sectionIdx(section)];
+  const kind = getGearView(char) === 'bonus' ? 'bonus' : 'main';
   section.querySelectorAll(`.pot-cell[data-slot="${slot}"]`).forEach(cell => {
     cell.innerHTML = '';
-    const potential = getPotential(char, slot);
+    const potential = getPotential(char, slot, kind);
     if (!potential) {
       const none = document.createElement('div');
       none.className = 'pot-none';
       const item = char.gear[slot]?.item;
-      none.textContent = !item || item === 'None' ? 'No item' : 'No Potential';
+      none.textContent = !item || item === 'None' ? 'No item' : 'No ' + POTENTIAL_KINDS[kind].title;
       cell.appendChild(none);
       return;
     }
-    cell.appendChild(buildPotentialTable(potential, (line, i) => buildPotentialLineBtn(section, slot, potential, line, i + 1)));
+    const mini = cell.classList.contains('pot-mini');
+    cell.appendChild(buildPotentialTable(kind, potential, (line, i) => {
+      const btn = buildPotentialLineBtn(section, slot, kind, potential, line, i + 1);
+      if (mini) shrinkPotentialLine(btn, line, `${slot}: ${char.gear[slot].item}`);
+      return btn;
+    }));
   });
 }
 
+/** Collapsed rows: stat above value in a third of the cell. The item name is only in the title. */
+function shrinkPotentialLine(btn, line, itemText) {
+  btn.title = itemText + '\n' + btn.title;
+  btn.textContent = line ? '' : '–';
+  if (!line) return;
+  const name = document.createElement('div');
+  name.textContent = POTENTIAL_TINY[line.type] || (POTENTIAL_SHORT[line.type] || line.type).split(' ')[0];
+  const value = document.createElement('div');
+  value.textContent = line.value.replace(' sec', 's').replace(' for ', '/');
+  btn.append(name, value);
+}
+
 /** Header and three rows, as in Inner Ability. */
-function buildPotentialTable(potential, buildRow) {
+function buildPotentialTable(kind, potential, buildRow) {
   const table = document.createElement('div');
   table.className = 'pot-table';
   const header = document.createElement('div');
   header.className = 'ia-header';
-  header.textContent = 'Potential';
+  header.textContent = POTENTIAL_KINDS[kind].title;
   table.appendChild(header);
   for (let i = 0; i < 3; i++) table.appendChild(buildRow(potential.lines[i] ?? null, i));
   return table;
@@ -61,7 +97,7 @@ function stylePotentialRow(row, line) {
   row.style.fontWeight = '700';
 }
 
-function buildPotentialLineBtn(section, slot, potential, line, lineNum) {
+function buildPotentialLineBtn(section, slot, kind, potential, line, lineNum) {
   const btn = document.createElement('div');
   btn.className = 'ia-line-btn';
   if (line) {
@@ -78,7 +114,7 @@ function buildPotentialLineBtn(section, slot, potential, line, lineNum) {
   if (!line) {
     const locked = lineNum > 1 && !potential.firstRarity;
     btn.textContent = locked ? 'Set Line 1' : 'Line ' + lineNum;
-    btn.title = locked ? 'Set Line 1 first' : 'Click to set Potential';
+    btn.title = locked ? 'Set Line 1 first' : 'Click to set ' + POTENTIAL_KINDS[kind].title;
     if (locked) {
       btn.classList.add('ia-locked');
       return btn;
@@ -86,7 +122,7 @@ function buildPotentialLineBtn(section, slot, potential, line, lineNum) {
   }
   btn.addEventListener('click', e => {
     e.stopPropagation();
-    openPotentialPanel(section, slot, lineNum, btn);
+    openPotentialPanel(section, slot, kind, lineNum, btn);
   });
   return btn;
 }
@@ -94,7 +130,7 @@ function buildPotentialLineBtn(section, slot, potential, line, lineNum) {
 // ── Picker ───────────────────────────────────────────────────────
 
 /** Opens the rarity → line → value picker. Nothing is saved until a value is picked. */
-function openPotentialPanel(section, slot, lineNum, btn) {
+function openPotentialPanel(section, slot, kind, lineNum, btn) {
   const wasOpen = btn.classList.contains('pot-open');
   closeIAPanel();
   document.querySelectorAll('.pot-open').forEach(el => el.classList.remove('pot-open'));
@@ -102,7 +138,7 @@ function openPotentialPanel(section, slot, lineNum, btn) {
   btn.classList.add('pot-open');
 
   const char = chars[sectionIdx(section)];
-  const potential = getPotential(char, slot);
+  const potential = getPotential(char, slot, kind);
   const current = potential.lines[lineNum - 1];
   let rarity = current?.rarity ?? null;
   let type = current?.type ?? null;
@@ -112,7 +148,7 @@ function openPotentialPanel(section, slot, lineNum, btn) {
   document.body.appendChild(panel);
 
   function commit(line) {
-    setPotentialLine(char, slot, lineNum, line);
+    setPotentialLine(char, slot, kind, lineNum, line);
     save();
     closePotentialPanel();
     syncPotentialCells(section, slot);
@@ -149,7 +185,7 @@ function openPotentialPanel(section, slot, lineNum, btn) {
     if (current) addOption(raritySection, 'Clear', false, () => commit(null)).classList.add('pot-clear');
 
     if (rarity) {
-      const options = getPotentialOptionsForLine(char, slot, lineNum, rarity);
+      const options = getPotentialOptionsForLine(char, slot, kind, lineNum, rarity);
       const typeSection = addSection();
       [...new Set(options.map(o => o.type))].forEach(t => {
         addOption(typeSection, t, t === type, () => { type = t; draw(); });
@@ -198,24 +234,29 @@ function attachPotentialTooltip(iconWrap, slot) {
 function showPotentialTooltip(iconWrap, slot) {
   const section = iconWrap.closest('.char-section');
   const char = section && chars[sectionIdx(section)];
-  const potential = char && getPotential(char, slot);
   hidePotentialTooltip();
-  if (!potential) return;
+  if (!char) return;
+  const kinds = hasBonusPotential(char) ? ['main', 'bonus'] : ['main'];
 
   const tip = document.createElement('div');
   tip.className = 'pot-tooltip';
-  tip.appendChild(buildPotentialTable(potential, line => {
-    const row = document.createElement('div');
-    row.className = 'ia-line-btn';
-    if (line) {
-      stylePotentialRow(row, line);
-      row.textContent = formatPotentialLine(line);
-    } else {
-      row.classList.add('pot-unset');
-      row.textContent = potential.fixed ? '—' : 'Not set';
-    }
-    return row;
-  }));
+  kinds.forEach(kind => {
+    const potential = getPotential(char, slot, kind);
+    if (!potential) return;
+    tip.appendChild(buildPotentialTable(kind, potential, line => {
+      const row = document.createElement('div');
+      row.className = 'ia-line-btn';
+      if (line) {
+        stylePotentialRow(row, line);
+        row.textContent = formatPotentialLine(line);
+      } else {
+        row.classList.add('pot-unset');
+        row.textContent = potential.fixed ? '—' : 'Not set';
+      }
+      return row;
+    }));
+  });
+  if (!tip.hasChildNodes()) return;
   document.body.appendChild(tip);
   potentialTooltipEl = tip;
 

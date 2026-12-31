@@ -390,12 +390,10 @@ body {
   position: absolute;
   top: 6px;
 }
-/* collapsed: push hamburger/checkbox to the bottom so it doesn't crowd the arrow */
-.char-section.collapsed .drag-handle,
-.char-section.collapsed .row-select-cb {
-  position: absolute;
-  bottom: 6px;
-}
+/* collapsed: arrow, hamburger/checkbox and view button share 52px */
+.char-section.collapsed .row-meta .toggle-btn { top: 2px; }
+.char-section.collapsed .drag-handle { padding: 0 2px; }
+.char-section.collapsed .row-select-cb { margin: 0; }
 .drag-handle {
   cursor: grab;
   color: var(--text-muted);
@@ -2221,8 +2219,9 @@ body.symbol-spinners-enabled .symbol-spinner { display: flex; }
 /* ── Potential view, picker & tooltip ─────────────────────── */
 /* Lines, header and picker reuse the Inner Ability styles */
 .gear-view-btn {
+  position: absolute;  /* pinned to the bottom of the strip in every layout */
+  bottom: 6px;
   display: flex;
-  margin-top: 6px;
   padding: 3px;
   background: none;
   border: none;
@@ -2233,7 +2232,11 @@ body.symbol-spinners-enabled .symbol-spinner { display: flex; }
 }
 .gear-view-btn:hover { color: var(--text); }
 .potential-view .gear-view-btn { color: #B4E500; }
-.char-section.collapsed .gear-view-btn { display: none; }  /* no Starforce or Potential to swap here */
+.char-section.collapsed .gear-view-btn { bottom: 2px; padding: 1px; }
+/* Bonus Potential has its own color, because compact and collapsed rows show no header */
+.bonus-view .gear-view-btn,
+.bonus-view .pot-cell .ia-header,
+.pot-tooltip .pot-table + .pot-table .ia-header { color: #6fd6ff; }
 
 .pot-cell { display: none; width: 100%; }
 .potential-view .pot-cell { display: block; }
@@ -2248,6 +2251,8 @@ body.symbol-spinners-enabled .symbol-spinner { display: flex; }
   border-radius: 4px;
   overflow: hidden;
 }
+.pot-table .ia-header { padding: 4px 2px; white-space: nowrap; }
+.bonus-view .pot-table .ia-header { letter-spacing: 0; }
 .pot-table .pot-fixed { cursor: default; }
 .pot-table .pot-open { box-shadow: inset 0 0 0 1px #fff; }
 .pot-none {
@@ -2273,6 +2278,33 @@ body.symbol-spinners-enabled .symbol-spinner { display: flex; }
 .compact-star-wrap .ia-header { display: none; }
 .compact-star-wrap .ia-line-btn { min-height: 0; padding: 3px 4px; }
 
+/* Collapsed: three lines side by side in the place of the item name */
+.summary-row > .pot-mini {
+  width: 115px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  background: var(--bg-card);
+}
+.potential-view .summary-chip { display: none; }
+.pot-mini .pot-table { display: flex; height: 100%; border: none; border-radius: 0; }
+.pot-mini .ia-header { display: none; }
+.pot-mini .ia-line-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 1px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-bottom: none;
+  border-right: 1px solid rgba(0, 0, 0, 0.35);
+  font-size: 8.5px;
+  line-height: 1.25;
+}
+.pot-mini .ia-line-btn:last-child { border-right: none; }
+.pot-mini .ia-line-btn > div { width: 100%; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.2px; }
+
+.pot-tooltip .pot-table + .pot-table { margin-top: 4px; }
 .pot-tooltip {
   position: fixed;
   z-index: 9500;
