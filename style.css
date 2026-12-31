@@ -2061,7 +2061,7 @@ body.symbol-spinners-enabled .symbol-spinner { display: flex; }
 .modal-w-320 { max-width: 320px; width: 95vw; }
 .modal-w-400 { max-width: 400px; width: 95vw; }
 .modal-w-420 { max-width: 420px; width: 95vw; }
-.modal-w-460 { max-width: 460px; }
+.modal-w-460 { max-width: 460px; width: 95vw; }
 .modal-w-520 { max-width: 520px; width: 95vw; }
 .modal-w-600 { max-width: 600px; width: 95vw; }
 .modal-w-1080 { max-width: min(98vw, 1080px); width: min(98vw, 1080px); }
