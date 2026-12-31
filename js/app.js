@@ -39,9 +39,9 @@ function applySymbolSpinnersUI() {
 
 function applyDevModeUI() {
   const toggleBgBtn = document.getElementById('toggleBgBtn');
-  if (toggleBgBtn) toggleBgBtn.style.display = devMode ? '' : 'none';
+  if (toggleBgBtn) toggleBgBtn.classList.toggle('hidden', !devMode);
   const toggleSpinnersBtn = document.getElementById('toggleSymbolSpinnersBtn');
-  if (toggleSpinnersBtn) toggleSpinnersBtn.style.display = devMode ? '' : 'none';
+  if (toggleSpinnersBtn) toggleSpinnersBtn.classList.toggle('hidden', !devMode);
   const screenshotsTab = document.querySelector('.import-tab-btn[data-tab="screenshots"]');
   if (screenshotsTab) screenshotsTab.style.display = devMode ? '' : 'none';
   const siteTitleText = document.getElementById('siteTitleText');
@@ -443,7 +443,7 @@ let pendingDeleteIndices   = [];
 function openDeleteConfirmModal(indices) {
   if (!indices.length) return;
   pendingDeleteIndices = indices.slice().sort((a, b) => a - b);
-  deleteConfirmMsg.innerHTML = `Remove ${indices.length} character(s)?<br><span style="color:var(--danger);font-weight:600">This cannot be undone.</span>`;
+  deleteConfirmMsg.innerHTML = `Remove ${indices.length} character(s)?<br><span class="text-danger text-semibold">This cannot be undone.</span>`;
   deleteConfirmGrid.innerHTML = '';
   pendingDeleteIndices.forEach(i => {
     const c   = chars[i];

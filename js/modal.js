@@ -734,9 +734,9 @@ async function handleLookup() {
         previewBlockIcon.src = blockIconSrc;
         previewBlockIcon.alt = clsCategory;
         previewBlockIcon.title = clsCategory;
-        previewBlockIcon.style.display = '';
+        previewBlockIcon.classList.remove('hidden');
       } else {
-        previewBlockIcon.style.display = 'none';
+        previewBlockIcon.classList.add('hidden');
       }
     }
     if (previewCls) {
