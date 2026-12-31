@@ -24,6 +24,7 @@
   function closeImport() { overlay.classList.add('hidden'); }
 
   function resetImport() {
+    reviewRows.forEach(r => { if (r.thumb) URL.revokeObjectURL(r.thumb); });
     importFiles = []; reviewRows = [];
     document.getElementById('importThumbs').innerHTML = '';
     document.getElementById('importDropLabel').textContent = 'Drop screenshots here or click to browse';
@@ -86,77 +87,6 @@
       importFiles.length ? `${importFiles.length} image(s) selected — drop more to add` : 'Drop screenshots here or click to browse';
   }
 
-  /* ── Full-image preprocessing: grayscale + contrast stretch ── */
-  async function preprocessForChars(file) {
-    const bmp = await createImageBitmap(file);
-    const canvas = document.createElement('canvas');
-    canvas.width  = bmp.width;
-    canvas.height = bmp.height;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(bmp, 0, 0);
-    bmp.close();
-    const id = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const d  = id.data;
-    for (let i = 0; i < d.length; i += 4) {
-      const g = 0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2];
-      const v = Math.max(0, Math.min(255, Math.round((g - 70) * 255 / 125)));
-      d[i] = d[i+1] = d[i+2] = v;
-    }
-    ctx.putImageData(id, 0, 0);
-    return new Promise(res => canvas.toBlob(res, 'image/png'));
-  }
-
-  /* ── Top-right corner crop for world detection (World name e.g. Kronos is in top-right panel) ── */
-  async function preprocessForWorld(file) {
-    const bmp = await createImageBitmap(file);
-    const sx = Math.round(bmp.width  * 0.60);
-    const sy = 0;
-    const sw = bmp.width  - sx;
-    const sh = Math.round(bmp.height * 0.28);
-    const canvas = document.createElement('canvas');
-    canvas.width  = Math.max(sw * 2, 200);
-    canvas.height = Math.max(sh * 2, 80);
-    const ctx = canvas.getContext('2d');
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(bmp, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-    bmp.close();
-    return new Promise(res => canvas.toBlob(res, 'image/png'));
-  }
-
-  /* ── Table region: tighter crop (ChatGPT "crop panel") then high-contrast (ChatGPT "OCR at high contrast") ── */
-  async function preprocessForTable(file) {
-    const bmp = await createImageBitmap(file);
-    const w = bmp.width, h = bmp.height;
-    /* Tighter crop: table modal is usually center; avoid more of left (background chars) and right (detail panel). */
-    const marginX = Math.round(w * 0.18);
-    const marginY = Math.round(h * 0.20);
-    const cw = w - 2 * marginX;
-    const ch = h - 2 * marginY;
-    const canvas = document.createElement('canvas');
-    canvas.width  = cw;
-    canvas.height = ch;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(bmp, marginX, marginY, cw, ch, 0, 0, cw, ch);
-    bmp.close();
-    /* High contrast: grayscale + stretch so text is dark on light for better OCR. */
-    const id = ctx.getImageData(0, 0, cw, ch);
-    const d = id.data;
-    let minV = 255, maxV = 0;
-    for (let i = 0; i < d.length; i += 4) {
-      const g = 0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2];
-      minV = Math.min(minV, g); maxV = Math.max(maxV, g);
-    }
-    const range = Math.max(maxV - minV, 1);
-    for (let i = 0; i < d.length; i += 4) {
-      const g = 0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2];
-      const v = Math.max(0, Math.min(255, Math.round((g - minV) * 255 / range)));
-      d[i] = d[i+1] = d[i+2] = v;
-    }
-    ctx.putImageData(id, 0, 0);
-    return new Promise(res => canvas.toBlob(res, 'image/png'));
-  }
-
   /* ── Match OCR text to an item label for a slot (fuzzy by tokens). ── */
   function matchOCRTextToItem(slot, text) {
     if (!text || typeof SLOT_ITEMS === 'undefined') return 'None';
@@ -195,12 +125,12 @@
     ctx.drawImage(bmp, 0, 0);
     bmp.close();
     const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-    const { data } = await worker.recognize(blob);
+    const words = await ScreenshotOCR.recognizeWords(worker, blob, '3');
     const regions = typeof getEquipmentScreenshotRegions === 'function' ? getEquipmentScreenshotRegions() : [];
     const slotText = {};
     regions.forEach(r => { slotText[r.slot] = []; });
-    if (data.words && data.words.length) {
-      for (const word of data.words) {
+    if (words.length) {
+      for (const word of words) {
         const b = word.bbox;
         if (!b || b.x0 == null) continue;
         const cx = (b.x0 + b.x1) / 2 / w;
@@ -228,48 +158,43 @@
   /* ── OCR processing ── */
   document.getElementById('importOCRBtn').addEventListener('click', async () => {
     if (!importFiles.length) { ocrProg.textContent = 'Add at least one screenshot first.'; return; }
-    ocrProg.textContent = 'Loading OCR engine (requires internet)…';
+    const btn = document.getElementById('importOCRBtn');
+    btn.disabled = true;
+    const files = [...importFiles];
     try {
-      if (!window.Tesseract) await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
-    } catch {
-      ocrProg.textContent = '❌ Failed to load OCR engine — check internet connection.'; return;
-    }
-    const worker = await Tesseract.createWorker('eng', 1, {
-      logger: m => { if (m.status === 'recognizing text') ocrProg.textContent = `Recognising… ${Math.round(m.progress * 100)}%`; }
-    });
-
-    const allParsed = [];
-    try {
-      for (let i = 0; i < importFiles.length; i++) {
-        ocrProg.textContent = `Pre-processing image ${i + 1} / ${importFiles.length}…`;
-        const worldBlob = await preprocessForWorld(importFiles[i]);
-        await worker.setParameters({ tessedit_pageseg_mode: '11' });
-        const { data: wData } = await worker.recognize(worldBlob);
-        const world = detectWorldFromText(wData.text);
-
-        const tableBlob = await preprocessForTable(importFiles[i]);
-        await worker.setParameters({ tessedit_pageseg_mode: '6' });
-        const { data: tableData } = await worker.recognize(tableBlob);
-
-        let rows = parseOCRTable(tableData.words);
-        if (!rows.length && tableData.text) {
-          rows = parseOCRText(tableData.text);
-        }
-        if (lastImportDebug) {
-          lastImportDebug.rawText = tableData.text || '';
-          lastImportDebug.rawWordsSample = (tableData.words || []).slice(0, 100).map(w => ({ text: w.text, x0: w.bbox?.x0, x1: w.bbox?.x1, y0: w.bbox?.y0, y1: w.bbox?.y1 }));
-        }
-        allParsed.push(...rows.map(r => ({ ...r, world })));
+      const { rows, debug } = await ScreenshotOCR.readCharacterScreens(files, text => { ocrProg.textContent = text; });
+      lastImportDebug = debug;
+      if (localStorage.getItem('ll_import_debug') === '1') console.log('[Import] screenshots', debug);
+      if (!rows.length) {
+        ocrProg.textContent = 'No characters found. Use a screenshot that shows the Level, Job and Name columns of the "Manage Characters" window.';
+        return;
       }
+      const unique = mergeScreenshots(rows);
+      const doubtful = unique.filter(r => r.doubt).length;
+      ocrProg.textContent = `Done. ${unique.length} character(s) read` +
+        (doubtful ? `, ${doubtful} name(s) marked ⚠ to compare with the picture.` : '.');
+      showReview(dedupeRows(unique));
     } catch (err) {
-      await worker.terminate();
-      ocrProg.textContent = `❌ Error: ${err.message}`;
-      return;
+      ocrProg.textContent = `❌ ${err.message || 'Could not read the screenshots'}`;
+    } finally {
+      btn.disabled = false;
     }
-    await worker.terminate();
-    ocrProg.textContent = `Done — ${allParsed.length} character(s) recognised.`;
-    showReview(dedupeRows(allParsed));
   });
+
+  /** The same character can appear in two overlapping screenshots, and be read slightly differently in each. */
+  function mergeScreenshots(rows) {
+    const key = r => ScreenshotOCR.fold(r.name).replace(/[il1]/g, 'l').replace(/0/g, 'o');
+    const kept = [];
+    /* One picture may show the world where another does not. */
+    const worlds = new Set(rows.map(r => r.world).filter(Boolean));
+    if (worlds.size === 1) rows.forEach(r => { r.world = [...worlds][0]; });
+    rows.forEach(r => {
+      const twin = r.name && kept.find(k => k.image !== r.image && k.cls === r.cls && k.level === r.level && key(k) === key(r));
+      if (!twin) { kept.push(r); return; }
+      if (twin.doubt && !r.doubt) kept[kept.indexOf(twin)] = r;
+    });
+    return kept;
+  }
 
   /* ── Search: look up names from Nexon (one name per line), cache, 5s cooldown, parallel lookups ── */
   const importLookupBtn = document.getElementById('importLookupBtn');
@@ -400,365 +325,17 @@
 
   let lastImportDebug = null;
 
-  /** Normalize common OCR misreads of class names so they match ALL_CLASSES (e.g. (iL) -> (ice, lightning)). */
-  function normalizeClassOcr(text) {
-    if (!text || typeof text !== 'string') return '';
-    return text
-      .replace(/\s*\(\s*i\s*[\/\\lL]\s*l?\s*\)\s*/gi, ' (ice, lightning) ')
-      .replace(/\s*\(\s*f\s*[\/\\pP]\s*p?\s*\)\s*/gi, ' (fire, poison) ')
-      .replace(/\s*\(\s*f\s*i\s*p\s*[\),]?\s*/gi, ' (fire, poison) ')
-      .replace(/\s*\(\s*i\s*\/\s*l\s*\)\s*/gi, ' (ice, lightning) ')
-      .replace(/\s*\(\s*f\s*\/\s*p\s*\)\s*/gi, ' (fire, poison) ')
-      .replace(/\s+/g, ' ')
-      .trim();
-  }
-
-  /**
-   * Grid-based table parse: find table header (Level / Job / Name), derive column boundaries,
-   * assign each word to a column by x-position, then extract level / class / name from the right cells.
-   * Fallback: if no header is found, use token-order heuristic.
-   */
-  function parseOCRTable(words) {
-    const debugEnabled = localStorage.getItem('ll_import_debug') === '1';
-    const debug = debugEnabled ? {
-      wordsCount: 0,
-      rowsCount: 0,
-      headerRowIdx: null,
-      colBounds: null,
-      anchorUsed: false,
-      rightBound: null,
-      mode: null,
-      rows: [],
-      rawRowTokens: [],
-    } : null;
-
-    if (!words || !words.length || typeof ALL_CLASSES === 'undefined') return [];
-    const withBox = words.filter(w => w.text && w.bbox && w.bbox.x0 != null);
-    if (!withBox.length) return [];
-    if (debug) debug.wordsCount = withBox.length;
-
-    const avgHeight = withBox.reduce((s, w) => s + (w.bbox.y1 - w.bbox.y0), 0) / withBox.length;
-    const mergeDist = Math.max(avgHeight * 0.55, 8);
-    const getCenterX = (w) => (w.bbox.x0 + w.bbox.x1) / 2;
-
-    withBox.sort((a, b) => {
-      const ya = (a.bbox.y0 + a.bbox.y1) / 2;
-      const yb = (b.bbox.y0 + b.bbox.y1) / 2;
-      return ya - yb || a.bbox.x0 - b.bbox.x0;
-    });
-
-    const rows = [];
-    let currentRow = [];
-    let lastCy = -1e9;
-
-    for (const w of withBox) {
-      const cy = (w.bbox.y0 + w.bbox.y1) / 2;
-      const text = (w.text || '').trim();
-      if (!text) continue;
-      if (currentRow.length && cy - lastCy > mergeDist) {
-        if (currentRow.length) rows.push(currentRow);
-        currentRow = [];
-      }
-      currentRow.push({
-        text,
-        x0: w.bbox.x0,
-        x1: w.bbox.x1,
-        cx: getCenterX(w),
-      });
-      lastCy = cy;
-    }
-    if (currentRow.length) rows.push(currentRow);
-
-    if (debug) {
-      debug.rowsCount = rows.length;
-      debug.rawRowTokens = rows.map((row, i) => ({ rowIndex: i, tokens: row.map(c => c.text) }));
-    }
-
-    let leftBound = Infinity;
-    let rightBound = -Infinity;
-    withBox.forEach(w => {
-      if (w.bbox.x0 < leftBound) leftBound = w.bbox.x0;
-      if (w.bbox.x1 > rightBound) rightBound = w.bbox.x1;
-    });
-    if (leftBound === Infinity) leftBound = 0;
-    if (rightBound === -Infinity) rightBound = leftBound + 1;
-
-    /* Anchor: (i) icon after Favorite is on the RIGHT of the table. Only use candidates in the right half so we don't pick a stray "i" from left. */
-    const maxX = rightBound;
-    const minY = Math.min(...withBox.map(w => (w.bbox.y0 + w.bbox.y1) / 2));
-    const maxY = Math.max(...withBox.map(w => (w.bbox.y0 + w.bbox.y1) / 2));
-    const headerZoneTop = minY + (maxY - minY) * 0.25;
-    const infoIconCandidates = withBox.filter(w => {
-      const cy = (w.bbox.y0 + w.bbox.y1) / 2;
-      const t = (w.text || '').trim();
-      const inHeaderZone = cy <= headerZoneTop;
-      const looksLikeInfo = /^\(?i\)?$/i.test(t);
-      const inRightHalf = w.bbox.x0 > maxX * 0.5;
-      return inHeaderZone && looksLikeInfo && inRightHalf;
-    });
-    if (infoIconCandidates.length) {
-      const anchor = infoIconCandidates.reduce((best, w) => (w.bbox.x1 > best.bbox.x1 ? w : best));
-      rightBound = anchor.bbox.x0;
-      if (debug) { debug.anchorUsed = true; debug.rightBound = rightBound; }
-    } else if (debug) debug.rightBound = rightBound;
-
-    let headerRowIdx = -1;
-    let colBounds = null;
-
-    for (let r = 0; r < rows.length; r++) {
-      const row = rows[r];
-      row.sort((a, b) => a.cx - b.cx);
-      const levelWord = row.find(c => /^lev/i.test(c.text) && c.text.length >= 3);
-      const jobWord   = row.find(c => /^job$/i.test(c.text));
-      const nameWord  = row.find(c => /^nam/i.test(c.text) && c.text.length >= 3);
-      if (levelWord && jobWord && nameWord) {
-        const xs = [levelWord.cx, jobWord.cx, nameWord.cx].sort((a, b) => a - b);
-        colBounds = [
-          [leftBound, (xs[0] + xs[1]) / 2],
-          [(xs[0] + xs[1]) / 2, (xs[1] + xs[2]) / 2],
-          [(xs[1] + xs[2]) / 2, rightBound],
-        ];
-        headerRowIdx = r;
-        break;
-      }
-    }
-
-    /* If header not found (OCR misread Level/Job/Name), infer column bounds from first row that has a class. */
-    if (!colBounds && rightBound > leftBound + 200) {
-      for (let r = 0; r < rows.length; r++) {
-        const row = rows[r];
-        row.sort((a, b) => a.cx - b.cx);
-        let clsStartIdx = -1, clsEndIdx = -1, matchedCls = null;
-        for (let i = 0; i < row.length; i++) {
-          for (let span = 6; span >= 1 && i + span <= row.length; span--) {
-            const tNorm = row.slice(i, i + span).map(c => c.text).join(' ').replace(/\s+/g, ' ').trim();
-            for (const c of ALL_CLASSES) {
-              const cNorm = c.replace(/\s+/g, ' ').toLowerCase();
-              if (tNorm.toLowerCase() === cNorm || (tNorm.length >= 4 && (cNorm.includes(tNorm.toLowerCase()) || tNorm.toLowerCase().includes(cNorm)))) {
-                matchedCls = c; clsStartIdx = i; clsEndIdx = i + span; break;
-              }
-            }
-            if (matchedCls) break;
-          }
-          if (matchedCls) break;
-        }
-        if (clsStartIdx < 0) continue;
-        const rowMaxX = row.length ? Math.max(...row.map(c => c.x1)) : 0;
-        /* Level column is left of job; use numbers in 15–48% of row width so we skip row index and avoid Position column. */
-        const levelCells = row.slice(0, clsStartIdx).filter(c => /^\d{1,3}$/.test(c.text) && c.cx >= rowMaxX * 0.15 && c.cx <= rowMaxX * 0.48);
-        const jobCells  = row.slice(clsStartIdx, clsEndIdx);
-        const jobRight = jobCells.length ? Math.max(...jobCells.map(c => c.x1)) : 0;
-        const jobLeft  = jobCells.length ? Math.min(...jobCells.map(c => c.x0)) : 0;
-        /* Name column ends before Position/Favorite; name must be right of job (exclude left-side noise like "JASE"). */
-        const nameMaxX = Math.min(rightBound, jobRight + 350);
-        const nameCells = row.slice(clsEndIdx).filter(c =>
-          c.cx > jobLeft && c.cx < rightBound && c.x1 <= nameMaxX &&
-          !/^\d+$/.test(c.text) && !/^[Ll][vV]\.?\d*$/i.test(c.text));
-        if (levelCells.length && jobCells.length && nameCells.length) {
-          const levelCx = levelCells.reduce((s, c) => s + c.cx, 0) / levelCells.length;
-          const jobCx   = jobCells.reduce((s, c) => s + c.cx, 0) / jobCells.length;
-          const nameCx = nameCells.reduce((s, c) => s + c.cx, 0) / nameCells.length;
-          /* Ensure level < job < name by x so column order is correct. */
-          const xs = [levelCx, jobCx, nameCx].sort((a, b) => a - b);
-          /* Cap name column at rightmost name token + padding so we don't include Position/Favorite (A, 18, Lv.260, etc.). */
-          const maxNameX = Math.max(...nameCells.map(c => c.x1));
-          const nameRight = Math.min(maxNameX + 80, rightBound);
-          colBounds = [
-            [leftBound, (xs[0] + xs[1]) / 2],
-            [(xs[0] + xs[1]) / 2, (xs[1] + xs[2]) / 2],
-            [(xs[1] + xs[2]) / 2, nameRight],
-          ];
-          headerRowIdx = -1;
-          if (debug) { debug.mode = 'grid'; debug.inferredFromRow = r; debug.colBounds = colBounds; }
-          break;
-        }
-      }
-    }
-
-    if (colBounds) {
-      if (debug) {
-        debug.mode = debug.mode || 'grid';
-        debug.rowsCount = rows.length;
-        debug.headerRowIdx = headerRowIdx;
-        debug.colBounds = colBounds;
-      }
-      const results = [];
-      for (let r = 0; r < rows.length; r++) {
-        if (headerRowIdx >= 0 && r === headerRowIdx) continue;
-        const row = rows[r];
-        const cells = [[], [], []];
-        for (const cell of row) {
-          for (let c = 0; c < 3; c++) {
-            if (cell.cx >= colBounds[c][0] && cell.cx < colBounds[c][1]) {
-              cells[c].push(cell.text);
-              break;
-            }
-          }
-        }
-        const col0Text = cells[0].join(' ').trim();
-        const col1Text = cells[1].join(' ').trim();
-        const col2Text = cells[2].join(' ').trim();
-
-        const levelNums = (col0Text.match(/\b(\d{1,3})\b/g) || []).map(Number).filter(n => n >= 1 && n <= 300);
-        let level = null;
-        if (levelNums.length) {
-          const maxNum = Math.max(...levelNums);
-          const minNum = Math.min(...levelNums);
-          level = levelNums.length >= 2 && maxNum >= 200 && minNum <= 20 ? maxNum : levelNums[levelNums.length - 1];
-        }
-
-        let cls = null;
-        const col1Norm = normalizeClassOcr(col1Text.replace(/\s+/g, ' ').trim()).toLowerCase();
-        for (const c of ALL_CLASSES) {
-          const cNorm = normalizeClassOcr(c).replace(/\s+/g, ' ').toLowerCase();
-          if (col1Norm === cNorm || (col1Norm.length >= 4 && (cNorm.includes(col1Norm) || col1Norm.includes(cNorm)))) {
-            cls = c;
-            break;
-          }
-        }
-        if (!cls) continue;
-
-        let name = col2Text.replace(/^[\s\(\[]+|[\s\)\]]+$/g, '').trim();
-        name = name.replace(/\s+(position|favorite)$/i, '').trim();
-        if (debug) debug.rows.push({ rowIndex: r, col0: col0Text, col1: col1Text, col2: col2Text, level, cls, name: name.length >= 2 && !/^\(.*\)$/.test(name) && !/^[\d\s]+$/.test(name) ? name : '(skipped)' });
-        if (name.length < 2) continue;
-        if (/^\(.*\)$/.test(name) || /^[\d\s]+$/.test(name)) continue;
-
-        results.push({ name, level, cls });
-      }
-      if (debug) { lastImportDebug = debug; console.log('[Import] parseOCRTable (grid)', debug); }
-      return results;
-    }
-
-    /* Fallback: token-order heuristic (no header found) */
-    if (debug) { debug.mode = 'fallback'; debug.headerRowIdx = -1; debug.colBounds = null; }
-    const results = [];
-    const skipHeaders = /^(level|job|name|position|favorite|page)$/i;
-
-    for (const row of rows) {
-      row.sort((a, b) => a.cx - b.cx);
-      const tokens = row.map(r => r.text);
-
-      let cls = null;
-      let clsStartIdx = -1;
-      let clsEndIdx = -1;
-      for (let i = 0; i < tokens.length; i++) {
-        if (skipHeaders.test(tokens[i])) break;
-        for (let span = 6; span >= 1 && i + span <= tokens.length; span--) {
-          const tNorm = tokens.slice(i, i + span).join(' ').replace(/\s+/g, ' ').trim();
-          for (const c of ALL_CLASSES) {
-            const cNorm = c.replace(/\s+/g, ' ');
-            if (tNorm.toLowerCase() === cNorm.toLowerCase()) { cls = c; clsStartIdx = i; clsEndIdx = i + span; break; }
-            if (tNorm.length >= 4 && cNorm.toLowerCase().indexOf(tNorm.toLowerCase()) !== -1) { cls = c; clsStartIdx = i; clsEndIdx = i + span; break; }
-            if (cNorm.length >= 4 && tNorm.toLowerCase().indexOf(cNorm.toLowerCase()) !== -1) { cls = c; clsStartIdx = i; clsEndIdx = i + span; break; }
-          }
-          if (cls) break;
-        }
-        if (cls) break;
-      }
-      if (!cls || clsStartIdx < 0) continue;
-
-      const beforeTokens = tokens.slice(0, clsStartIdx);
-      const levelNums = (beforeTokens.join(' ').match(/\b(\d{1,3})\b/g) || [])
-        .map(Number)
-        .filter(n => n >= 1 && n <= 300);
-      let level = null;
-      if (levelNums.length) {
-        const maxNum = Math.max(...levelNums);
-        const minNum = Math.min(...levelNums);
-        if (levelNums.length >= 2 && maxNum >= 200 && minNum <= 20) {
-          level = maxNum;
-        } else {
-          level = levelNums[levelNums.length - 1];
-        }
-      }
-
-      const afterTokens = tokens.slice(clsEndIdx).filter(t => {
-        if (!t || t.length < 1) return false;
-        if (/^\d+$/.test(t)) return false;
-        if (/^[Ll][vV]\.?\d*$/i.test(t)) return false;
-        if (/^(position|favorite|page)$/i.test(t)) return false;
-        if (/^[\(\[]/.test(t)) return false;
-        if (/[\)\]]$/.test(t) && t.length <= 4) return false;
-        return true;
-      });
-      let nameParts = afterTokens.slice(0, 4).map(t => t.replace(/^[\s\(\[]+|[\s\)\]]+$/g, '')).filter(Boolean);
-      if (nameParts.length > 1 && nameParts[nameParts.length - 1].length === 1) nameParts.pop();
-      let name = nameParts.join(' ').trim();
-      if (debug) debug.rows.push({ rowIndex: debug.rows.length, tokens, level, cls, name: name.length >= 2 && !/^\(.*\)$/.test(name) && !/^[\d\s]+$/.test(name) ? name : '(skipped)' });
-      if (name.length < 2) continue;
-      if (/^\(.*\)$/.test(name) || /^[\d\s]+$/.test(name)) continue;
-
-      results.push({ name, level, cls });
-    }
-    if (debug) { lastImportDebug = debug; console.log('[Import] parseOCRTable (fallback)', debug); }
-    return results;
-  }
-
-  /* ── Fallback: line-based OCR parser (when word bbox not used) ── */
-  function parseOCRText(text) {
-    const results = [];
-    const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
-    for (const line of lines) {
-      if (/^page\s+\d+$/i.test(line)) continue;
-      if (/^(level|job|name|position|favorite)\b/i.test(line)) continue;
-      for (const cls of ALL_CLASSES) {
-        const escaped = cls.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const m = new RegExp('\\b' + escaped + '\\b', 'i').exec(line);
-        if (!m) continue;
-        const before = line.slice(0, m.index).trim();
-        const after  = line.slice(m.index + m[0].length).trim();
-        const levelNums = (before.match(/\b(\d{1,3})\b/g) || [])
-          .map(Number).filter(n => n >= 1 && n <= 300);
-        const level = levelNums.length ? levelNums[levelNums.length - 1] : null;
-        const afterTokens = after.split(/\s+/).filter(t => {
-          if (!t || t.length < 2) return false;
-          if (/^\d+$/.test(t)) return false;
-          if (/^[Ll][vy]\.?\d*/i.test(t)) return false;
-          if (/^\W+$/.test(t)) return false;
-          return true;
-        });
-        const name = afterTokens[0] || '';
-        if (name.length < 2) continue;
-        results.push({ name, level, cls });
-        break;
-      }
-    }
-    return results;
-  }
-
-  function detectWorldFromText(text) {
-    if (!text || typeof KNOWN_WORLDS === 'undefined') return null;
-    const clean = text.replace(/[^a-zA-Z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
-    const tokens = clean.split(/\s+/).filter(Boolean);
-    for (const t of tokens) {
-      for (const w of KNOWN_WORLDS) {
-        if (t.toLowerCase() === w.toLowerCase()) return w;
-      }
-    }
-    const flat = ' ' + clean.toLowerCase() + ' ';
-    for (const w of KNOWN_WORLDS) {
-      const key = ' ' + w.toLowerCase() + ' ';
-      if (flat.includes(key)) return w;
-    }
-    return null;
-  }
-
   function nameMatchesExisting(parsedName) {
     const n = (parsedName || '').trim().toLowerCase();
     if (!n) return false;
-    return chars.some(c => {
-      const existing = (c.name || '').trim().toLowerCase();
-      if (existing === n) return true;
-      if (n.length >= 4 && existing.length >= 4 && (n.includes(existing) || existing.includes(n))) return true;
-      return false;
-    });
+    return chars.some(c => (c.name || '').trim().toLowerCase() === n);
   }
 
   function dedupeRows(rows) {
     const seen = new Set();
     return rows.filter(r => {
       const key = (r.name || '').trim().toLowerCase();
+      if (!key) return true;   // a name that could not be read; the user fills it in
       if (seen.has(key)) return false;
       seen.add(key); return true;
     }).map(r => ({
@@ -800,6 +377,22 @@
       nameIn.type = 'text'; nameIn.value = row.name;
       nameIn.addEventListener('change', () => row.name = nameIn.value.trim());
       nameTd.appendChild(nameIn);
+      if (row.thumb) {
+        const thumb = document.createElement('img');
+        thumb.className = 'import-name-thumb';
+        thumb.src = row.thumb;
+        thumb.alt = 'Name in the screenshot';
+        nameTd.appendChild(thumb);
+      }
+      if (row.doubt) {
+        nameIn.classList.add('import-name-doubt');
+        nameIn.title = row.doubt;
+        const warn = document.createElement('div');
+        warn.className = 'import-name-warning';
+        warn.textContent = '⚠ Check name';
+        warn.title = row.doubt;
+        nameTd.appendChild(warn);
+      }
 
       const lvlTd = document.createElement('td');
       const lvlIn = document.createElement('input');
@@ -1067,6 +660,11 @@
   document.getElementById('importConfirmBtn').addEventListener('click', () => {
     const toAdd = reviewRows.filter(r => !r.exists && r._checked && r.name.trim());
     const missingClass = toAdd.filter(r => !(r.cls && r.cls.trim()));
+    const unnamed = reviewRows.filter(r => !r.exists && r._checked && !r.name.trim()).length;
+    if (unnamed) {
+      alert(unnamed + ' selected character(s) have no name. Type the name, or untick the row.');
+      return;
+    }
     if (missingClass.length) {
       alert('Please select a class for all selected characters.');
       return;
@@ -1215,11 +813,8 @@
     gearImportProcessBtn.disabled = true;
     gearImportProgress.textContent = 'Loading OCR…';
     try {
-      if (!window.Tesseract) await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
       gearImportProgress.textContent = 'Recognising…';
-      const worker = await Tesseract.createWorker('eng', 1, {
-        logger: m => { if (m.status === 'recognizing text') gearImportProgress.textContent = `Recognising… ${Math.round(m.progress * 100)}%`; }
-      });
+      const worker = await ScreenshotOCR.createWorker();
       const result = await processEquipmentScreenshot(file, worker);
       await worker.terminate();
       gearImportRecognizedGear = result.gear;
@@ -1245,14 +840,6 @@
 
   if (gearImportCancelBtn) gearImportCancelBtn.addEventListener('click', closeGearImport);
   if (gearImportOverlay) gearImportOverlay.addEventListener('click', e => { if (e.target === gearImportOverlay) closeGearImport(); });
-
-  function loadScript(src) {
-    return new Promise((res, rej) => {
-      const s = document.createElement('script');
-      s.src = src; s.onload = res; s.onerror = rej;
-      document.head.appendChild(s);
-    });
-  }
 })();
 
 /* ────────────────────────────────────────────────────────────────
