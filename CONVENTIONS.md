@@ -9,7 +9,7 @@ Keep the codebase maintainable and avoid bloating the wrong files.
 | **Markup only** | `index.html` | Structure, IDs, modals. **No** inline `<script>` or new behavior. |
 | **Data & rules** | `js/data.js` | Slots, items, sets, `ITEM_META`, `itemHasStars`, `isOzRing`, presets. |
 | **Display & DOM** | `js/render.js` | Building sections, chips, slots, set tooltips, display order. |
-| **Styles** | `style.css` | All visual styling. |
+| **Styles** | `style.css` | All visual styling. **No** `style=""` attributes in HTML: the security policy blocks them. |
 | **State** | `js/state.js` | `chars`, `save()`, `load()`, migration. |
 | **User actions** | `js/actions.js` | Toggle, delete, edit, drag-and-drop. |
 | **Modals & wiring** | `js/modal.js`, `js/app.js` | Open/close modals, event listeners, init. |
