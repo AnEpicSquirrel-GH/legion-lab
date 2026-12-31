@@ -155,7 +155,7 @@ body {
   width: fit-content;
   max-width: 100%;
   max-height: min(calc(100vh - 200px), 88vh);
-  isolation: isolate; /* drag indicator repaints one row, not the whole list */
+  isolation: isolate; /* a change repaints one row, not the whole list */
 }
 /* Zebra: odd-indexed character cards have cell backings 15% darker (not text, icons, image, or gear) */
 .char-section.zebra-odd { background: color-mix(in srgb, var(--bg-dark) 85%, black 15%); }
@@ -165,9 +165,19 @@ body {
 .char-section.zebra-odd .char-sets-cell {
   background: color-mix(in srgb, var(--bg-card) 85%, black 15%);
 }
-.char-section.drag-over  { border-color: var(--accent); }
-.char-section.drop-before { box-shadow: 0 -3px 0 1px var(--accent); }
-.char-section.drop-after  { box-shadow: 0  3px 0 1px var(--accent); }
+/* Dragging a row: the held row follows the pointer, the others slide to preview the new order */
+#char-list.dragging .char-section { transition: transform .16s ease-out; }
+#char-list.dragging .char-section.held { transition: none; }
+.char-section.held {
+  z-index: 5;
+  opacity: .92;
+  border-color: var(--accent);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .55);
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  #char-list.dragging .char-section { transition: none; }
+}
 
 /* collapsed: hide full gear rows, show compact summary */
 .char-section.collapsed .gear-rows      { display: none; }
@@ -396,6 +406,8 @@ body {
 .char-section.collapsed .row-select-cb { margin: 0; }
 .drag-handle {
   cursor: grab;
+  touch-action: none; /* a touch on the handle drags instead of scrolling */
+  user-select: none;
   color: var(--text-muted);
   font-size: 15px;
   line-height: 1;

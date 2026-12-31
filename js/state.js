@@ -17,7 +17,6 @@ function trackCharactersAdded(n) {
 }
 
 let chars       = [];    // array of character objects
-let dragSrcIdx  = null;
 let editingIdx  = null;  // null = adding new, number = editing existing
 
 // character shape:
