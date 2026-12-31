@@ -429,7 +429,8 @@ body {
   font-family: inherit;
   transition: background .1s;
 }
-.handle-menu button:hover { background: var(--border); }
+.handle-menu button:hover:not(:disabled) { background: var(--border); }
+.handle-menu button:disabled { opacity: .4; cursor: default; }
 .handle-menu .menu-delete { color: var(--danger); }
 .toggle-btn {
   background: none;

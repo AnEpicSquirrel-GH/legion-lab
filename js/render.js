@@ -521,11 +521,19 @@ function buildSection(char, idx) {
     const starsBtn = document.createElement('button');
     starsBtn.textContent = '☆  Set All Starforce';
     starsBtn.addEventListener('click', (e) => { e.stopPropagation(); menu.remove(); openStarsModal(sectionIdx(section)); });
+    const topBtn = document.createElement('button');
+    topBtn.textContent = '↑  Move to top';
+    topBtn.disabled = sectionIdx(section) === 0;
+    topBtn.addEventListener('click', (e) => { e.stopPropagation(); menu.remove(); moveChar(sectionIdx(section), 0); });
+    const bottomBtn = document.createElement('button');
+    bottomBtn.textContent = '↓  Move to bottom';
+    bottomBtn.disabled = sectionIdx(section) === chars.length - 1;
+    bottomBtn.addEventListener('click', (e) => { e.stopPropagation(); menu.remove(); moveChar(sectionIdx(section), chars.length - 1); });
     const delBtn = document.createElement('button');
     delBtn.className = 'menu-delete';
     delBtn.textContent = '✕  Delete';
     delBtn.addEventListener('click', (e) => { e.stopPropagation(); menu.remove(); deleteChar(sectionIdx(section)); });
-    menu.append(editBtn, presetBtn, starsBtn, delBtn);
+    menu.append(editBtn, presetBtn, starsBtn, topBtn, bottomBtn, delBtn);
     document.body.appendChild(menu);
     const rect = handle.getBoundingClientRect();
     menu.style.left = rect.left + 'px';
@@ -536,7 +544,7 @@ function buildSection(char, idx) {
     if (spaceBelow >= menuHeight) {
       menu.style.top = (rect.bottom + gap) + 'px';
     } else {
-      menu.style.top = (rect.top - menuHeight - gap) + 'px';
+      menu.style.top = Math.max(gap, rect.top - menuHeight - gap) + 'px';
     }
     setTimeout(() => {
       document.addEventListener('click', () => menu.remove(), { once: true });
