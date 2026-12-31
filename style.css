@@ -1868,6 +1868,9 @@ body.symbol-spinners-enabled .symbol-spinner { display: flex; }
 .import-review-table td:nth-child(1) { padding-left: 6px; padding-right: 2px; }
 .import-review-table td:nth-child(2) { padding-left: 2px; }
 .import-review-table tr.row-exists td { opacity: 0.4; }
+.import-name-thumb { display: block; max-width: 100%; height: 24px; object-fit: contain; object-position: left; margin-top: 4px; border-radius: 3px; }
+.import-name-warning { margin-top: 3px; font-size: 11px; color: #f6c667; cursor: help; }
+.import-review-table input[type=text].import-name-doubt { border-color: #f6c667; }
 .import-review-table td:nth-child(4) .inline-picker-trigger,
 .import-review-table td:nth-child(5) .inline-picker-trigger { max-width: 100%; box-sizing: border-box; }
 .import-review-table td:nth-child(8) { overflow: hidden; }
