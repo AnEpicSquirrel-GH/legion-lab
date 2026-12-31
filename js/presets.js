@@ -594,10 +594,9 @@ function makeGearSelect(items, currentValue, standalone = false, slot = null) {
   disp.appendChild(dispText);
   disp.appendChild(dispChevron);
 
-  // ── floating panel: appended to body to escape overflow:hidden ──
+  // ── floating panel: in the body (to escape overflow:hidden) only while open ──
   const panel = document.createElement('div');
   panel.className = 'gear-sel-panel';
-  document.body.appendChild(panel);
 
   let isOpen = false;
 
@@ -657,16 +656,22 @@ function makeGearSelect(items, currentValue, standalone = false, slot = null) {
   function open() {
     if (wrap.classList.contains('disabled')) return;
     buildOptions();
+    document.body.appendChild(panel);
     panel.classList.add('open');
     wrap.classList.add('open');
     isOpen = true;
     positionPanel();
+    document.addEventListener('mousedown', outsideClick);
+    window.addEventListener('scroll', outsideScroll, { passive: true, capture: true });
   }
 
   function close() {
     panel.classList.remove('open');
+    panel.remove();
     wrap.classList.remove('open');
     isOpen = false;
+    document.removeEventListener('mousedown', outsideClick);
+    window.removeEventListener('scroll', outsideScroll, { capture: true });
   }
 
   disp.addEventListener('mousedown', (e) => { e.preventDefault(); isOpen ? close() : open(); });
@@ -681,11 +686,13 @@ function makeGearSelect(items, currentValue, standalone = false, slot = null) {
     sel.dispatchEvent(new Event('change'));
   });
 
+  // Added only while open: there are over 1,000 dropdowns, and page-wide listeners on each make every scroll and click slow
   function outsideClick(e) {
     if (!wrap.contains(e.target) && e.target !== panel && !panel.contains(e.target)) close();
   }
-  document.addEventListener('mousedown', outsideClick);
-  window.addEventListener('scroll', (e) => { if (!panel.contains(e.target)) close(); }, { passive: true, capture: true });
+  function outsideScroll(e) {
+    if (!panel.contains(e.target)) close();
+  }
 
   new MutationObserver(() => {
     wrap.classList.toggle('disabled', sel.disabled);

@@ -698,7 +698,6 @@ body.symbol-spinners-enabled .symbol-spinner { display: flex; }
   display: flex;
   flex-direction: column;
   background: rgba(30, 30, 30, 0.95);
-  backdrop-filter: blur(3px);
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 4px;
   overflow: hidden;

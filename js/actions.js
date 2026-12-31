@@ -259,7 +259,7 @@ function moveChar(from, to) {
   const rows = [...list.querySelectorAll('.char-section')];
 
   // Open menus and panels hold the old index
-  document.querySelectorAll('.gear-sel-panel, .handle-menu').forEach(el => el.remove());
+  document.querySelectorAll('.handle-menu').forEach(el => el.remove());
   if (typeof closeIAPanel === 'function') closeIAPanel();
 
   const [movedChar] = chars.splice(from, 1);
