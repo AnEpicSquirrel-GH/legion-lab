@@ -15,7 +15,7 @@ const PORT = process.env.PORT || 3000;
 const ROOT = path.resolve(__dirname);
 
 const NEXON_RANKINGS_BASE = 'https://www.nexon.com/maplestory/rankings';
-const NEXON_RANKING_API_BASE = 'https://www.nexon.com/api/maplestory/no-auth/ranking/v2';
+const NEXON_RANKING_API_BASE = 'https://www.nexon.com/api/maplestory/ranking/v1/no-auth';
 
 // Nexon ranking API returns worldID; map to world name (from user confirmation / rankings page).
 const NEXON_WORLD_ID_TO_NAME = {
@@ -198,7 +198,7 @@ function nexonLookup(name, region, wantDebug, cb) {
     return cb(result, 200);
   }
   const apiRegion = r === 'europe' ? 'eu' : 'na';
-  const apiUrl = `${NEXON_RANKING_API_BASE}/${apiRegion}?type=overall&id=legendary&reboot_index=0&page_index=1&character_name=${encodeURIComponent(trimmed)}`;
+  const apiUrl = `${NEXON_RANKING_API_BASE}/${apiRegion}/overall?type=overall&id=legendary&reboot_index=0&page_index=1&character_name=${encodeURIComponent(trimmed)}`;
   const apiHeaders = {
     'Accept': 'application/json',
     'Accept-Encoding': 'gzip, deflate, br',
