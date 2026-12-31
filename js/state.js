@@ -76,6 +76,17 @@ function load() {
         }
       });
     }
+    // Fix gear saved before the Sweetwater preset resolved to a class-specific weapon
+    const weapon = char.gear?.['Weapon'];
+    if (weapon?.item === 'Sweetwater Weapon' && char.cls) {
+      const resolved = resolvePresetWeapon(char.cls, weapon.item);
+      if (resolved) {
+        weapon.item = resolved;
+        const heavy = getHeavySwordForLong(resolved); // Zero only
+        if (heavy) char.gear['Secondary Weapon'] = { ...char.gear['Secondary Weapon'], item: heavy };
+        needsSave = true;
+      }
+    }
   });
   if (needsSave) {
     save();

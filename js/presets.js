@@ -5,6 +5,8 @@
 const PRESET_WEAPON_TO_TIER = {
   'Pensalir Weapon':    'Pensalir',
   'Frozen Weapon':       'Frozen',
+  'CRA Weapon':         'Fafnir',
+  'Sweetwater Weapon':  'Sweetwater',
   'Absolab Weapon':    'Absolab',
   'Arcane Umbra Weapon': 'Arcane',
   'Genesis Weapon':    'Pitched',

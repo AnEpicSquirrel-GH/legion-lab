@@ -28,6 +28,7 @@ const ITEM_ICON_OVERRIDE = {
   // Badges
   'Ghost Ship Exorcist Badge':    'Ghost_Ship_Exorcist',
   'Sengoku High Badge':           'Sengoku_Hakase_Badge',
+  "Inspector's Mapae":            "Inspector's_Mapae",
   'Seven Days Badge':             'Seven_Days_Badge',
   // Android Hearts
   'Glimmering Wondroid Heart':    'Wondroid_Heart',     // uses Wondroid Heart icon
