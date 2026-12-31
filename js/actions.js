@@ -156,6 +156,18 @@ function toggleAll() {
   if (typeof updateToggleBtn === 'function') updateToggleBtn();
 }
 
+/** Swaps one character's gear between the Starforce and Potential views. */
+function toggleGearView(idx) {
+  const char = chars[idx];
+  if (char.gearView === 'potential') delete char.gearView;
+  else char.gearView = 'potential';
+  save();
+  closeIAPanel();
+  hidePotentialTooltip();
+  const section = document.querySelector(`#char-list .char-section[data-idx="${idx}"]`);
+  if (section) applyGearView(section, char);
+}
+
 function deleteChar(idx) {
   if (typeof window.openDeleteConfirmModal === 'function') {
     window.openDeleteConfirmModal([idx]);

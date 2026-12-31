@@ -1326,7 +1326,9 @@ function handleConfirmAdd() {
         world: c.world ?? null,
         imageUrl: c.imageUrl ?? null,
         viewMode: (['expanded', 'collapsed', 'compact'].includes(c.viewMode)) ? c.viewMode : (c.collapsed ? 'collapsed' : 'expanded'),
+        gearView: c.gearView === 'potential' ? 'potential' : undefined,
         gear,
+        potentials: (c.potentials && typeof c.potentials === 'object' && !Array.isArray(c.potentials)) ? c.potentials : {},
         innerAbility,
         // Preserve symbol data
         symbols: c.symbols ?? {},

@@ -21,7 +21,8 @@ let dragSrcIdx  = null;
 let editingIdx  = null;  // null = adding new, number = editing existing
 
 // character shape:
-// { id, name, level, cls, world, imageUrl, viewMode, gear: { slot: { item, stars } }, symbols, innerAbility }
+// { id, name, level, cls, world, imageUrl, viewMode, gear: { slot: { item, stars } }, symbols, innerAbility,
+//   gearView: 'potential' (missing = Starforce), potentials: { slot: { line1: { rarity, id }, line2, line3 } } }
 
 /**
  * Saves the current character list to localStorage.

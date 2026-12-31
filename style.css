@@ -2217,3 +2217,70 @@ body.symbol-spinners-enabled .symbol-spinner { display: flex; }
   font-size: 12px;
   line-height: 1.5;
 }
+
+/* ── Potential view, picker & tooltip ─────────────────────── */
+/* Lines, header and picker reuse the Inner Ability styles */
+.gear-view-btn {
+  display: flex;
+  margin-top: 6px;
+  padding: 3px;
+  background: none;
+  border: none;
+  border-radius: 3px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color .1s;
+}
+.gear-view-btn:hover { color: var(--text); }
+.potential-view .gear-view-btn { color: #B4E500; }
+.char-section.collapsed .gear-view-btn { display: none; }  /* no Starforce or Potential to swap here */
+
+.pot-cell { display: none; width: 100%; }
+.potential-view .pot-cell { display: block; }
+/* The lines take exactly the space of the icon and the stars, so rows keep their height */
+.potential-view .slot-body > .gear-icon-wrap,
+.potential-view .slot-body > .star-row-wrap { display: none; }
+.slot-body > .pot-cell { height: 91px; }
+
+.pot-table {
+  background: rgba(30, 30, 30, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.pot-table .pot-fixed { cursor: default; }
+.pot-table .pot-open { box-shadow: inset 0 0 0 1px #fff; }
+.pot-none {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: var(--text-muted);
+  opacity: 0.6;
+}
+.pot-clear { color: var(--text-muted); }
+
+/* Compact: three lines need more height than one star input */
+.char-section.compact.potential-view .char-row { height: 176px; }
+.char-section.compact.potential-view .char-sets-cell { max-height: 176px; }
+.char-section.compact.potential-view .compact-gear {
+  height: 176px;
+  grid-template-rows: 24px 64px 24px 64px;
+}
+.potential-view .compact-star-wrap { padding: 0 3px 3px; }
+.potential-view .compact-star-wrap > :not(.pot-cell) { display: none; }
+.compact-star-wrap .ia-header { display: none; }
+.compact-star-wrap .ia-line-btn { min-height: 0; padding: 3px 4px; }
+
+.pot-tooltip {
+  position: fixed;
+  z-index: 9500;
+  min-width: 130px;
+  pointer-events: none;
+  border-radius: 4px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .55);
+}
+.pot-tooltip .ia-header { font-size: 10px; }
+.pot-tooltip .ia-line-btn { font-size: 11px; padding: 4px 10px; }
+.pot-tooltip .pot-unset { background: #2e2e2e; color: #8a8a8a; font-weight: 400; }
