@@ -51,7 +51,6 @@ function applyDevModeUI() {
   document.querySelectorAll('.import-debug-dev-only, .lookup-debug-dev-only').forEach(function (el) {
     el.style.display = devMode ? '' : 'none';
   });
-  document.getElementById('openRefreshBtn').classList.toggle('hidden', !devMode);
 }
 
 (function() {
