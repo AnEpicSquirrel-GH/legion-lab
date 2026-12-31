@@ -44,6 +44,7 @@
   <script defer src="js/render.js"></script>
   <script defer src="js/actions.js"></script>
   <script defer src="js/modal.js"></script>
+  <script defer src="js/refresh-roster.js"></script>
   <script defer src="js/import.js"></script>
   <script defer src="js/app.js"></script>
 </head>
@@ -66,6 +67,7 @@
     <button class="btn" id="openAddBtn">+ Add Character</button>
     <button class="btn" id="openImportBtn">+ Add Multiple Characters</button>
     <button class="btn" id="openCustomPresetsBtn">Custom Presets</button>
+    <button class="btn hidden" id="openRefreshBtn" title="Dev: search Nexon again for every character">Refresh Roster</button>
     <button class="btn" id="openBackupBtn">Legion Backup</button>
     <button class="btn btn-primary hidden" id="toggleBgBtn">Gear Backgrounds: On</button>
     <button class="btn hidden" id="toggleSymbolSpinnersBtn" title="Dev: show up/down spinners next to symbol level inputs">Symbol Spinners: Off</button>
@@ -306,6 +308,21 @@
     </div>
     <div class="modal-actions">
       <button type="button" class="btn" id="customPresetsCloseBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     REFRESH ROSTER MODAL (dev mode)
+═══════════════════════════════════════════════════════════════ -->
+<div class="overlay hidden" id="refreshOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="refreshTitle">
+    <h2 class="modal-title" id="refreshTitle">Refresh Roster</h2>
+    <p id="refreshStatus" role="status"></p>
+    <div class="refresh-list refresh-failed hidden" id="refreshFailed"></div>
+    <div class="refresh-list hidden" id="refreshUpdated"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="refreshCloseBtn">Close</button>
     </div>
   </div>
 </div>
