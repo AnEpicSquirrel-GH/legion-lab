@@ -774,7 +774,7 @@
     const esc = typeof escHtml === 'function' ? escHtml : s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     gearImportResults.innerHTML = lines.length
       ? lines.map(({ slot, item }) => `<div>${esc(slot)}: ${esc(item)}</div>`).join('')
-      : '<div style="color:var(--text-muted)">No gear recognised. Try a clearer screenshot or apply and edit manually.</div>';
+      : '<div class="text-muted">No gear recognised. Try a clearer screenshot or apply and edit manually.</div>';
     if (gearImportResultsWrap) gearImportResultsWrap.classList.remove('hidden');
   }
 

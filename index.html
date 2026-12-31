@@ -45,6 +45,7 @@
   <script defer src="js/actions.js"></script>
   <script defer src="js/modal.js"></script>
   <script defer src="js/screenshot-ocr.js"></script>
+  <script defer src="js/refresh-roster.js"></script>
   <script defer src="js/import.js"></script>
   <script defer src="js/app.js"></script>
 </head>
@@ -54,8 +55,7 @@
      HEADER
 ═══════════════════════════════════════════════════════════════ -->
 <header class="site-header">
-  <img id="siteHeaderIcon" src="MapleIcons/Legion%20Lab%20Icon.png" alt="Legion Lab"
-       style="height:129px; width:134px; image-rendering:auto; display:block;" title="Click to toggle title" />
+  <img id="siteHeaderIcon" src="MapleIcons/Legion%20Lab%20Icon.png" alt="Legion Lab" title="Click to toggle title" />
   <h1 class="site-title"><span id="siteTitleText" data-default-title="Legion Lab">Legion Lab</span><span class="title-beta" id="siteTitleBeta">Beta</span></h1>
 </header>
 
@@ -68,9 +68,10 @@
     <button class="btn" id="openAddBtn">+ Add Character</button>
     <button class="btn" id="openImportBtn">+ Add Multiple Characters</button>
     <button class="btn" id="openCustomPresetsBtn">Custom Presets</button>
+    <button class="btn hidden" id="openRefreshBtn" title="Dev: search Nexon again for every character">Refresh Roster</button>
     <button class="btn" id="openBackupBtn">Legion Backup</button>
-    <button class="btn btn-primary" id="toggleBgBtn" style="display:none">Gear Backgrounds: On</button>
-    <button class="btn" id="toggleSymbolSpinnersBtn" style="display:none" title="Dev: show up/down spinners next to symbol level inputs">Symbol Spinners: Off</button>
+    <button class="btn btn-primary hidden" id="toggleBgBtn">Gear Backgrounds: On</button>
+    <button class="btn hidden" id="toggleSymbolSpinnersBtn" title="Dev: show up/down spinners next to symbol level inputs">Symbol Spinners: Off</button>
   </div>
   <div class="controls">
     <button class="btn" id="toggleAllBtn">Collapse All</button>
@@ -120,7 +121,7 @@
     </div>
     <div id="feedbackFallbackWrap" class="hidden">
       <p class="feedback-fallback-msg">Feedback form is not configured for this site. You can open an issue on the project’s GitHub repo or contact the maintainer directly.</p>
-      <button type="button" class="btn" id="feedbackFallbackClose" style="margin-top:10px">Close</button>
+      <button type="button" class="btn mt-10" id="feedbackFallbackClose">Close</button>
     </div>
   </div>
 </div>
@@ -130,7 +131,7 @@
 ═══════════════════════════════════════════════════════════════ -->
 <div class="overlay hidden" id="importOverlay">
   <div class="modal import-modal" role="dialog">
-    <h2 class="modal-title" style="margin-bottom:10px">Add Multiple Characters</h2>
+    <h2 class="modal-title mb-10">Add Multiple Characters</h2>
 
     <div class="import-tabs" id="importTabs">
       <button class="import-tab-btn active" data-tab="names">✏️ Name List</button>
@@ -139,20 +140,20 @@
 
     <!-- Screenshots pane -->
     <div class="import-pane hidden" id="import-pane-screenshots">
-      <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px">
+      <p class="text-12 text-muted mb-10">
         Upload screenshots of the MapleStory "Manage Characters" screen. Requires internet for OCR.
       </p>
       <label class="import-dropzone" id="importDropzone">
-        <input type="file" id="importFileInput" multiple accept="image/*" style="display:none">
+        <input type="file" id="importFileInput" multiple accept="image/*" class="hidden">
         <span id="importDropLabel">Drop screenshots here or <u>click to browse</u></span>
       </label>
-      <div id="importThumbs" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
-      <div style="display:flex;align-items:center;gap:8px;margin-top:10px">
+      <div id="importThumbs"></div>
+      <div class="flex-row flex-center mt-10">
         <button class="btn btn-primary" id="importOCRBtn">Process Images</button>
-        <span id="ocrProgress" style="font-size:12px;color:var(--text-muted)"></span>
+        <span id="ocrProgress" class="text-12 text-muted"></span>
       </div>
-      <div class="import-debug-dev-only" style="margin-top:8px;font-size:11px;color:var(--text-muted)">
-        <label style="cursor:pointer;display:inline-flex;align-items:center;gap:4px">
+      <div class="import-debug-dev-only text-11 text-muted mt-8">
+        <label class="import-debug-toggle">
           <input type="checkbox" id="importDebugCheckbox"> Log parsing details (for debugging)
         </label>
       </div>
@@ -167,14 +168,14 @@
         placeholder="CharacterName1&#10;CharacterName2&#10;CharacterName3 275 Night Lord Kronos"></textarea>
       <div class="import-name-list-search-row">
         <button class="btn btn-primary" id="importLookupBtn">Search</button>
-        <label class="import-debug-dev-only" style="font-size:12px;display:flex;align-items:center;gap:6px">
-          <span style="color:var(--text-muted)">Region:</span>
-          <select id="importLookupRegion" class="form-input" style="width:auto;padding:4px 8px;font-size:12px">
+        <label class="import-debug-dev-only import-region-label">
+          <span class="text-muted">Region:</span>
+          <select id="importLookupRegion" class="form-input">
             <option value="gms">GMS (NA)</option>
             <option value="europe">EU</option>
           </select>
         </label>
-        <span id="importLookupStatus" style="font-size:12px;color:var(--text-muted)"></span>
+        <span id="importLookupStatus" class="text-12 text-muted"></span>
       </div>
     </div>
 
@@ -207,12 +208,12 @@
       <div class="import-review-actions">
         <button class="btn btn-primary" id="importConfirmBtn">Import Selected</button>
         <button class="btn" id="importCancelBtn">Cancel</button>
-        <span class="import-debug-dev-only" style="display:inline-flex;gap:8px">
-          <button type="button" class="btn" id="importViewDebugBtn" style="font-size:11px">View last run debug</button>
-          <button type="button" class="btn" id="importCopyDebugBtn" style="font-size:11px">Copy debug to clipboard</button>
+        <span class="import-debug-dev-only import-debug-actions">
+          <button type="button" class="btn text-11" id="importViewDebugBtn">View last run debug</button>
+          <button type="button" class="btn text-11" id="importCopyDebugBtn">Copy debug to clipboard</button>
         </span>
       </div>
-      <div id="importDebugWrap" class="hidden import-debug-dev-only" style="margin-top:10px;border:1px solid var(--border);border-radius:4px;padding:8px;max-height:280px;overflow:auto;font-size:11px;font-family:monospace;white-space:pre-wrap;word-break:break-all"></div>
+      <div id="importDebugWrap" class="hidden import-debug-dev-only"></div>
     </div>
   </div>
 </div>
@@ -221,13 +222,13 @@
      GEAR PRESETS MODAL
 ═══════════════════════════════════════════════════════════════ -->
 <div class="overlay hidden" id="presetOverlay">
-  <div class="modal" role="dialog" aria-modal="true" style="max-width:380px">
+  <div class="modal modal-w-460" role="dialog" aria-modal="true">
     <h2 class="modal-title">Apply Gear Presets</h2>
-    <div style="margin:-4px 0 16px">
-      <div id="presetCharName" style="font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px"></div>
+    <div class="preset-char-header">
+      <div id="presetCharName"></div>
       <div class="cls-line">
-        <img id="presetCharIcon" src="" alt="" style="width:20px;height:20px;object-fit:contain;display:none">
-        <span id="presetCharCls" style="font-size:15px;color:#a9c9e8"></span>
+        <img id="presetCharIcon" src="" alt="">
+        <span id="presetCharCls"></span>
       </div>
     </div>
 
@@ -238,28 +239,28 @@
       </select>
     </div>
 
-    <div class="form-row" style="margin-top:10px">
+    <div class="form-row mt-10">
       <span class="form-label">Accessory Presets</span>
       <div id="presetAccCheckboxes" class="accessory-preset-checks" role="group" aria-label="Accessory presets to apply (order: Boss → Brilliant, later overwrites when no space)"></div>
     </div>
 
-    <div class="form-row" style="margin-top:10px">
-      <div class="stars-input-row" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <span style="font-size:13px;color:var(--text-muted)">Set all starforce</span>
+    <div class="form-row mt-10">
+      <div class="stars-input-row flex-row flex-center flex-wrap">
+        <span class="text-13 text-muted">Set all starforce</span>
         <button type="button" class="sf-quick" data-sf="10">10</button>
         <button type="button" class="sf-quick" data-sf="15">15</button>
         <button type="button" class="sf-quick" data-sf="18">18</button>
         <button type="button" class="sf-quick" data-sf="21">21</button>
         <button type="button" class="sf-quick" data-sf="22">22</button>
-        <input type="number" id="presetStarsCount" class="form-input stars-type-input" min="0" max="25" placeholder="—" style="width:65px">
+        <input type="number" id="presetStarsCount" class="form-input stars-type-input" min="0" max="25" placeholder="—">
       </div>
     </div>
 
-    <p style="font-size:11px;color:var(--text-muted);margin:10px 0 0">
+    <p class="text-11 text-muted flush-note mt-10">
       Only the preset's slots are overwritten. Stars are reset to 0 for changed slots.
     </p>
 
-    <div class="modal-actions" style="margin-top:16px">
+    <div class="modal-actions mt-16">
       <button class="btn" id="presetCancelBtn">Cancel</button>
       <button class="btn btn-primary" id="presetApplyBtn">Apply</button>
     </div>
@@ -270,7 +271,7 @@
      CUSTOM PRESETS MODAL
 ═══════════════════════════════════════════════════════════════ -->
 <div class="overlay hidden" id="customPresetsOverlay">
-  <div class="modal" role="dialog" aria-modal="true" style="max-width:520px;width:95vw">
+  <div class="modal modal-w-520" role="dialog" aria-modal="true">
     <h2 class="modal-title">Custom Presets</h2>
     <div class="import-tabs" id="customPresetsTabs">
       <button type="button" class="import-tab-btn active" data-tab="equipment">Equipment</button>
@@ -278,14 +279,14 @@
     </div>
     <!-- Equipment pane -->
     <div class="import-pane" id="custom-preset-pane-equipment">
-      <div id="customPresetsListWrapEquipment" style="margin-bottom:14px"></div>
-      <div id="customPresetsFormWrapEquipment" class="hidden" style="margin-bottom:14px;padding:12px;background:var(--bg-dark);border:1px solid var(--border);border-radius:6px">
-        <div class="form-row" style="margin-bottom:10px">
+      <div id="customPresetsListWrapEquipment" class="mb-14"></div>
+      <div id="customPresetsFormWrapEquipment" class="hidden custom-preset-form">
+        <div class="form-row mb-10">
           <label class="form-label" for="customPresetNameEquipment">Preset name</label>
           <input type="text" id="customPresetNameEquipment" class="form-input" placeholder="e.g. My Boss Set" />
         </div>
         <div id="customPresetSlotsWrapEquipment"></div>
-        <div style="display:flex;gap:8px;margin-top:12px">
+        <div class="flex-row mt-12">
           <button type="button" class="btn btn-primary" id="customPresetSaveBtnEquipment">Save</button>
           <button type="button" class="btn" id="customPresetCancelBtnEquipment">Cancel</button>
         </div>
@@ -293,14 +294,14 @@
     </div>
     <!-- Accessories pane -->
     <div class="import-pane hidden" id="custom-preset-pane-accessories">
-      <div id="customPresetsListWrapAccessories" style="margin-bottom:14px"></div>
-      <div id="customPresetsFormWrapAccessories" class="hidden" style="margin-bottom:14px;padding:12px;background:var(--bg-dark);border:1px solid var(--border);border-radius:6px">
-        <div class="form-row" style="margin-bottom:10px">
+      <div id="customPresetsListWrapAccessories" class="mb-14"></div>
+      <div id="customPresetsFormWrapAccessories" class="hidden custom-preset-form">
+        <div class="form-row mb-10">
           <label class="form-label" for="customPresetNameAccessories">Preset name</label>
           <input type="text" id="customPresetNameAccessories" class="form-input" placeholder="e.g. My Boss Set" />
         </div>
         <div id="customPresetSlotsWrapAccessories"></div>
-        <div style="display:flex;gap:8px;margin-top:12px">
+        <div class="flex-row mt-12">
           <button type="button" class="btn btn-primary" id="customPresetSaveBtnAccessories">Save</button>
           <button type="button" class="btn" id="customPresetCancelBtnAccessories">Cancel</button>
         </div>
@@ -313,13 +314,28 @@
 </div>
 
 <!-- ══════════════════════════════════════════════════════════════
+     REFRESH ROSTER MODAL (dev mode)
+═══════════════════════════════════════════════════════════════ -->
+<div class="overlay hidden" id="refreshOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="refreshTitle">
+    <h2 class="modal-title" id="refreshTitle">Refresh Roster</h2>
+    <p id="refreshStatus" role="status"></p>
+    <div class="refresh-list refresh-failed hidden" id="refreshFailed"></div>
+    <div class="refresh-list hidden" id="refreshUpdated"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="refreshCloseBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
      LEGION BACKUP MODAL (Export / Import)
      No separate Browse: "Import from backup" opens the file picker directly.
 ═══════════════════════════════════════════════════════════════ -->
 <div class="overlay hidden" id="backupOverlay">
-  <div class="modal" role="dialog" aria-modal="true" style="max-width:420px;width:95vw">
+  <div class="modal modal-w-420" role="dialog" aria-modal="true">
     <h2 class="modal-title">Legion Backup</h2>
-    <p class="modal-desc" style="margin-bottom:14px;color:var(--text-muted);font-size:13px">
+    <p class="modal-desc text-13 text-muted mb-14">
       Export your characters and custom presets to a file, or import from a previous backup.
     </p>
     <div class="backup-actions">
@@ -351,20 +367,20 @@
                 title="Search character on Nexon Rankings (level, class, world, sprite).">
           Search
         </button>
-        <span style="font-size:11px; color:var(--text-muted)">
+        <span class="text-11 text-muted">
           Uses Nexon Rankings. On the main site lookups are fast; repeat lookups are cached for 5 minutes.
         </span>
       </div>
-      <div class="lookup-debug-dev-only" style="margin-top:6px;font-size:11px;color:var(--text-muted)">
-        <label for="lookupProxyInput" style="display:block;margin-bottom:4px">CORS proxy URL (optional)</label>
-        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-          <input type="url" id="lookupProxyInput" class="form-input" placeholder="e.g. https://api.allorigins.win/raw" style="flex:1;min-width:180px" />
+      <div class="lookup-debug-dev-only text-11 text-muted mt-6">
+        <label for="lookupProxyInput" class="lookup-proxy-label">CORS proxy URL (optional)</label>
+        <div class="lookup-proxy-row">
+          <input type="url" id="lookupProxyInput" class="form-input" placeholder="e.g. https://api.allorigins.win/raw" />
           <button type="button" class="btn btn-sm" id="lookupProxyClearBtn">Clear</button>
         </div>
-        <span style="font-size:10px;opacity:.8">Saved in browser. Used when Search is blocked by CORS.</span>
+        <span class="lookup-proxy-hint">Saved in browser. Used when Search is blocked by CORS.</span>
       </div>
       <div class="lookup-status" id="lookupStatus"></div>
-      <div id="lookupDebugWrap" class="hidden lookup-debug-dev-only" style="margin-top:8px;border:1px solid var(--border);border-radius:4px;padding:8px;max-height:200px;overflow:auto;font-size:11px;font-family:monospace;white-space:pre-wrap;word-break:break-all;color:var(--text-muted)" title="Dev mode: Character lookup debug (URL, status, response)"></div>
+      <div id="lookupDebugWrap" class="hidden lookup-debug-dev-only" title="Dev mode: Character lookup debug (URL, status, response)"></div>
     </div>
 
     <!-- Character preview (shown after successful lookup) – same structure & visuals as main list row -->
@@ -378,7 +394,7 @@
           <div class="char-level" id="previewLevel"></div>
           <div class="char-cls-world">
             <div class="cls-line">
-              <img class="legion-block-icon" id="previewBlockIcon" src="" alt="" title="" style="display:none" />
+              <img class="legion-block-icon hidden" id="previewBlockIcon" src="" alt="" title="" />
               <span class="cls" id="previewCls"></span>
             </div>
             <div class="world-part" id="previewWorld"></div>
@@ -397,11 +413,11 @@
              placeholder="" min="1" max="300" />
     </div>
     <div class="form-row">
-      <label class="form-label">Class <span style="color:var(--danger)">*</span></label>
+      <label class="form-label">Class <span class="text-danger">*</span></label>
       <div class="picker-dropdown-wrap">
         <button type="button" class="class-picker-btn" id="classPickerBtn">
           <span id="classPickerDisplay" class="picker-placeholder">Select a class…</span>
-          <span style="opacity:.5; font-size:10px">▼</span>
+          <span class="picker-caret">▼</span>
         </button>
         <div class="class-picker-panel hidden" id="classPickerPanel">
           <input type="text" class="cp-search" id="cpSearch" placeholder="Search classes…" autocomplete="off" />
@@ -415,7 +431,7 @@
       <div class="picker-dropdown-wrap">
         <button type="button" class="class-picker-btn" id="worldPickerBtn">
           <span id="worldPickerDisplay" class="picker-placeholder">Select a world…</span>
-          <span style="opacity:.5; font-size:10px">▼</span>
+          <span class="picker-caret">▼</span>
         </button>
         <div class="class-picker-panel hidden" id="worldPickerPanel">
           <div id="wpGroups"></div>
@@ -428,19 +444,17 @@
     <div class="form-row">
       <label class="form-label" for="inputImageUrl">
         Character Sprite URL
-        <span style="font-weight:400; text-transform:none; letter-spacing:0; margin-left:4px; color:var(--text-muted)">(optional)</span>
+        <span class="label-optional">(optional)</span>
       </label>
-      <div style="display:flex; align-items:flex-start; gap:12px; flex-wrap:wrap">
-        <div id="spritePreviewWrap" style="display:none; flex-shrink:0; align-items:center; gap:8px; flex-direction:column;">
-          <img id="spritePreview" src="" alt="preview"
-               style="width:auto; height:auto; max-width:100%; object-fit:contain; image-rendering:pixelated;
-                      background:var(--bg); border:1px solid var(--border); border-radius:4px;" />
-          <span id="spritePreviewStatus" style="font-size:11px; color:var(--text-muted)"></span>
+      <div class="sprite-url-row">
+        <div id="spritePreviewWrap">
+          <img id="spritePreview" src="" alt="preview" />
+          <span id="spritePreviewStatus" class="text-11 text-muted"></span>
         </div>
-        <div style="flex:1; min-width:200px">
+        <div class="sprite-url-field">
           <input type="url" class="form-input" id="inputImageUrl"
                  placeholder="" autocomplete="off" />
-          <div style="margin-top:6px; font-size:11px; color:var(--text-muted); line-height:1.5">
+          <div class="text-11 text-muted mt-6 leading-normal">
             Using <a href="https://www.nexon.com/maplestory/rankings/north-america/overall/legendary?world_type=both&search_type=character-name&search="
                target="_blank" id="rankingsLink" class="sprite-instruction-link">Nexon Rankings</a>, right-click the sprite → <em>Copy image address</em>.
           </div>
@@ -453,26 +467,26 @@
     <!-- Gear / presets – visible when character found or manual section visible -->
     <div id="addCharGearSection">
     <div class="form-row">
-      <label class="form-label" for="inputPreset">Gear Preset <span style="font-weight:400;text-transform:none;letter-spacing:0;margin-left:4px;color:var(--text-muted)">(optional)</span></label>
+      <label class="form-label" for="inputPreset">Gear Preset <span class="label-optional">(optional)</span></label>
       <select class="form-input form-dropdown" id="inputPreset">
         <option value="">— None —</option>
       </select>
     </div>
 
     <div class="form-row">
-      <span class="form-label">Accessory Presets <span style="font-weight:400;text-transform:none;letter-spacing:0;margin-left:4px;color:var(--text-muted)">(optional)</span></span>
+      <span class="form-label">Accessory Presets <span class="label-optional">(optional)</span></span>
       <div id="inputAccessoryPresetWrap" class="accessory-preset-checks" role="group" aria-label="Accessory presets (order: Boss → Brilliant)"></div>
     </div>
 
-    <div class="form-row" style="margin-top:6px" id="inputStarsRow">
-      <div class="stars-input-row" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <span style="font-size:13px;color:var(--text-muted)">Set all starforce</span>
+    <div class="form-row mt-6" id="inputStarsRow">
+      <div class="stars-input-row flex-row flex-center flex-wrap">
+        <span class="text-13 text-muted">Set all starforce</span>
         <button type="button" class="sf-quick" data-sf="10">10</button>
         <button type="button" class="sf-quick" data-sf="15">15</button>
         <button type="button" class="sf-quick" data-sf="18">18</button>
         <button type="button" class="sf-quick" data-sf="21">21</button>
         <button type="button" class="sf-quick" data-sf="22">22</button>
-        <input type="number" id="inputStarsCount" class="form-input stars-type-input" min="0" max="25" placeholder="—" style="width:65px">
+        <input type="number" id="inputStarsCount" class="form-input stars-type-input" min="0" max="25" placeholder="—">
       </div>
     </div>
     </div>
@@ -490,23 +504,23 @@
 
 <!-- ── Import gear from screenshot (per character, from hamburger) ── -->
 <div class="overlay hidden" id="gearImportOverlay">
-  <div class="modal" role="dialog" aria-modal="true" style="max-width:400px;width:95vw">
+  <div class="modal modal-w-400" role="dialog" aria-modal="true">
     <h2 class="modal-title">Import gear from screenshot</h2>
-    <p id="gearImportCharName" style="font-size:13px;color:var(--text-muted);margin:-4px 0 4px"></p>
-    <p style="font-size:11px;color:var(--text-muted);margin:0 0 10px">Recognition is approximate; slot positions may not match your game layout. Review and edit gear after applying if needed.</p>
-    <label class="import-dropzone" id="gearImportDropzone" style="display:block;margin-bottom:10px;padding:16px;border:1px dashed var(--border);border-radius:6px;text-align:center;cursor:pointer">
-      <input type="file" id="gearImportFileInput" accept="image/*" style="display:none">
+    <p id="gearImportCharName"></p>
+    <p class="text-11 text-muted flush-note mb-10">Recognition is approximate; slot positions may not match your game layout. Review and edit gear after applying if needed.</p>
+    <label class="import-dropzone" id="gearImportDropzone">
+      <input type="file" id="gearImportFileInput" accept="image/*" class="hidden">
       <span id="gearImportDropLabel">Drop equipment screenshot or click to browse</span>
     </label>
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+    <div class="flex-row flex-center mb-10">
       <button class="btn btn-primary" id="gearImportProcessBtn" disabled>Process image</button>
-      <span id="gearImportProgress" style="font-size:12px;color:var(--text-muted)"></span>
+      <span id="gearImportProgress" class="text-12 text-muted"></span>
     </div>
-    <div id="gearImportResultsWrap" class="hidden" style="margin-bottom:12px">
-      <div style="font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:4px">Recognised gear</div>
-      <div id="gearImportResults" style="max-height:200px;overflow-y:auto;padding:8px;background:var(--bg-dark);border:1px solid var(--border);border-radius:4px;font-size:12px;line-height:1.5"></div>
+    <div id="gearImportResultsWrap" class="hidden mb-12">
+      <div class="text-11 text-muted text-semibold mb-4">Recognised gear</div>
+      <div id="gearImportResults"></div>
     </div>
-    <div style="display:flex;gap:8px">
+    <div class="flex-row">
       <button class="btn btn-primary" id="gearImportApplyBtn" disabled>Apply to character</button>
       <button class="btn" id="gearImportCancelBtn">Cancel</button>
     </div>
@@ -515,11 +529,11 @@
 
 <!-- ── Set All Starforce modal ── -->
 <div class="overlay hidden" id="starsModal">
-  <div class="modal stars-modal" role="dialog" aria-modal="true" style="max-width:320px;width:95vw">
+  <div class="modal stars-modal modal-w-320" role="dialog" aria-modal="true">
     <h2 class="modal-title">☆ Set All Starforce</h2>
-    <p style="font-size:13px;color:var(--text-muted)">Apply a star count to every star-capable gear slot on this character.</p>
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-      <span style="font-size:13px;font-weight:600">Stars</span>
+    <p class="text-13 text-muted">Apply a star count to every star-capable gear slot on this character.</p>
+    <div class="flex-row flex-center flex-wrap">
+      <span class="text-13 text-semibold">Stars</span>
       <button type="button" class="sf-quick" data-sf="10">10</button>
       <button type="button" class="sf-quick" data-sf="15">15</button>
       <button type="button" class="sf-quick" data-sf="18">18</button>
@@ -527,7 +541,7 @@
       <button type="button" class="sf-quick" data-sf="22">22</button>
       <input type="number" id="starsModalInput" class="form-input stars-type-input" min="0" max="30" placeholder="—">
     </div>
-    <div style="display:flex;gap:8px">
+    <div class="flex-row">
       <button class="btn btn-primary" id="starsModalApply">Apply</button>
       <button class="btn" id="starsModalCancel">Cancel</button>
     </div>
@@ -539,7 +553,7 @@
   <span class="ms-count" id="msCount">0 selected</span>
   <button class="btn btn-primary" id="msEditBtn">✎ Mass Edit</button>
   <button class="btn btn-primary" id="msPresetBtn">⚙ Apply Presets</button>
-  <button class="btn" id="msDeleteBtn" style="color:var(--danger);border-color:var(--danger)">✕ Delete Selected</button>
+  <button class="btn btn-danger" id="msDeleteBtn">✕ Delete Selected</button>
   <span class="ms-spacer"></span>
   <button class="btn" id="msSelectAllBtn">Select All</button>
   <button class="btn" id="msClearBtn">Clear</button>
@@ -548,12 +562,12 @@
 
 <!-- ── Delete confirmation modal ── -->
 <div class="overlay hidden" id="deleteConfirmOverlay">
-  <div class="modal" role="dialog" aria-modal="true" style="max-width:600px;width:95vw">
-    <h2 class="modal-title" style="color:var(--danger)">Delete Characters</h2>
-    <p id="deleteConfirmMsg" style="font-size:13px;color:var(--text-muted);margin:4px 0 0"></p>
+  <div class="modal modal-w-600" role="dialog" aria-modal="true">
+    <h2 class="modal-title text-danger">Delete Characters</h2>
+    <p id="deleteConfirmMsg" class="text-13 text-muted flush-note mt-4"></p>
     <div class="delete-confirm-grid" id="deleteConfirmGrid"></div>
-    <div style="display:flex;gap:8px;margin-top:4px">
-      <button class="btn" style="color:var(--danger);border-color:var(--danger)" id="deleteConfirmYes">Delete</button>
+    <div class="flex-row mt-4">
+      <button class="btn btn-danger" id="deleteConfirmYes">Delete</button>
       <button class="btn" id="deleteConfirmNo">Cancel</button>
     </div>
   </div>
@@ -561,25 +575,25 @@
 
 <!-- ── Mass Edit modal ── -->
 <div class="overlay hidden" id="massEditOverlay">
-  <div class="modal" role="dialog" aria-modal="true" style="max-width:min(98vw,1080px);width:min(98vw,1080px)">
-    <h2 class="modal-title" style="margin-bottom:10px">Mass Edit</h2>
-    <div style="max-height:480px;overflow-y:auto;border:1px solid var(--border);border-radius:4px">
+  <div class="modal modal-w-1080" role="dialog" aria-modal="true">
+    <h2 class="modal-title mb-10">Mass Edit</h2>
+    <div class="mass-edit-scroll">
       <table class="import-review-table mass-edit-table">
         <thead>
           <tr>
-            <th style="min-width:130px">Name</th>
-            <th style="width:70px">Level</th>
-            <th style="min-width:180px">Class</th>
-            <th style="width:120px">World</th>
+            <th class="me-col-name">Name</th>
+            <th class="me-col-level">Level</th>
+            <th class="me-col-class">Class</th>
+            <th class="me-col-world">World</th>
             <th>Gear Preset</th>
             <th>Accessory Preset</th>
-            <th style="width:160px">Stars</th>
+            <th class="me-col-stars">Stars</th>
           </tr>
         </thead>
         <tbody id="massEditBody"></tbody>
       </table>
     </div>
-    <div style="display:flex;gap:8px;margin-top:12px">
+    <div class="flex-row mt-12">
       <button class="btn btn-primary" id="massEditSaveBtn">Save Changes</button>
       <button class="btn" id="massEditCancelBtn">Cancel</button>
     </div>

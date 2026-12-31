@@ -3,9 +3,9 @@
  * Fetches from Nexon ranking API; used by the GitHub Pages app so search is fast and reliable.
  * Deploy with Vercel and set LOOKUP_API_BASE_URL in the app to this deployment's URL.
  */
-const NEXON_RANKING_API_BASE = 'https://www.nexon.com/api/maplestory/no-auth/ranking/v2';
+const NEXON_RANKING_API_BASE = 'https://www.nexon.com/api/maplestory/ranking/v1/no-auth';
 const NEXON_RANKINGS_BASE = 'https://www.nexon.com/maplestory/rankings';
-const NEXON_WORLD_ID_TO_NAME = { 1: 'Bera', 19: 'Scania', 45: 'Kronos', 70: 'Hyperion' };
+const NEXON_WORLD_ID_TO_NAME = { 1: 'Bera', 19: 'Scania', 30: 'Luna', 45: 'Kronos', 46: 'Solis', 70: 'Hyperion' };
 const FETCH_TIMEOUT_MS = 8000;
 
 function isLikelyPromoImage(url) {
@@ -82,7 +82,7 @@ module.exports = async function handler(req, res) {
 
   const r = (req.query.region || 'north-america').toLowerCase().replace(/\s/g, '');
   const apiRegion = r === 'europe' ? 'eu' : 'na';
-  const apiUrl = `${NEXON_RANKING_API_BASE}/${apiRegion}?type=overall&id=legendary&reboot_index=0&page_index=1&character_name=${encodeURIComponent(name)}`;
+  const apiUrl = `${NEXON_RANKING_API_BASE}/${apiRegion}/overall?type=overall&id=legendary&reboot_index=0&page_index=1&character_name=${encodeURIComponent(name)}`;
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);

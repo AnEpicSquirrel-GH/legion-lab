@@ -399,11 +399,23 @@ function updateSection(idx) {
   oldSection.replaceWith(newSection);
 }
 
+/** Current index of a character row. Handlers must call this when they run: reordering moves rows without rebuilding them. */
+function sectionIdx(section) {
+  return parseInt(section.dataset.idx, 10);
+}
+
+/** Renumber a row after a reorder. */
+function setRowIndex(section, idx) {
+  section.dataset.idx = idx;
+  section.querySelectorAll('[data-idx]').forEach(el => { el.dataset.idx = idx; });
+  section.classList.toggle('zebra-odd', idx % 2 === 1);
+}
+
 /**
  * Build a row of symbol cells (Arcane or Sacred): icon + level input with up/down buttons.
  * Locked (unavailable) symbols show no level (empty), not 1.
  */
-function buildSymbolRow(symbolsList, char, charIdx, charLevel) {
+function buildSymbolRow(symbolsList, char, section, charLevel) {
   const row = document.createElement('div');
   if (!symbolsList || symbolsList.length === 0) return row;
   const symbols = char.symbols && typeof char.symbols === 'object' ? char.symbols : {};
@@ -434,6 +446,7 @@ function buildSymbolRow(symbolsList, char, charIdx, charLevel) {
     input.title = 'Lv. 1–' + sym.maxLevel;
     input.addEventListener('focus', () => input.select());
     input.addEventListener('change', () => {
+      const charIdx = sectionIdx(section);
       if (locked || !chars[charIdx] || !chars[charIdx].symbols) return;
       let v = parseInt(input.value, 10);
       if (isNaN(v) || v < 1) v = 1;
@@ -443,6 +456,7 @@ function buildSymbolRow(symbolsList, char, charIdx, charLevel) {
       if (typeof save === 'function') save();
     });
     function applyDelta(delta) {
+      const charIdx = sectionIdx(section);
       if (locked || !chars[charIdx] || !chars[charIdx].symbols) return;
       let v = parseInt(input.value, 10);
       if (isNaN(v)) v = 1;
@@ -499,17 +513,17 @@ function buildSection(char, idx) {
     menu.className = 'handle-menu';
     const editBtn = document.createElement('button');
     editBtn.textContent = '✎  Edit';
-    editBtn.addEventListener('click', (e) => { e.stopPropagation(); menu.remove(); editChar(idx); });
+    editBtn.addEventListener('click', (e) => { e.stopPropagation(); menu.remove(); editChar(sectionIdx(section)); });
     const presetBtn = document.createElement('button');
     presetBtn.textContent = '⚙  Gear Presets';
-    presetBtn.addEventListener('click', (e) => { e.stopPropagation(); menu.remove(); openPresetModal(idx); });
+    presetBtn.addEventListener('click', (e) => { e.stopPropagation(); menu.remove(); openPresetModal(sectionIdx(section)); });
     const starsBtn = document.createElement('button');
     starsBtn.textContent = '☆  Set All Starforce';
-    starsBtn.addEventListener('click', (e) => { e.stopPropagation(); menu.remove(); openStarsModal(idx); });
+    starsBtn.addEventListener('click', (e) => { e.stopPropagation(); menu.remove(); openStarsModal(sectionIdx(section)); });
     const delBtn = document.createElement('button');
     delBtn.className = 'menu-delete';
     delBtn.textContent = '✕  Delete';
-    delBtn.addEventListener('click', (e) => { e.stopPropagation(); menu.remove(); deleteChar(idx); });
+    delBtn.addEventListener('click', (e) => { e.stopPropagation(); menu.remove(); deleteChar(sectionIdx(section)); });
     menu.append(editBtn, presetBtn, starsBtn, delBtn);
     document.body.appendChild(menu);
     const rect = handle.getBoundingClientRect();
@@ -533,7 +547,7 @@ function buildSection(char, idx) {
   toggleBtn.innerHTML = '&#9660;';
   const titles = { expanded: 'Compact', compact: 'Collapse', collapsed: 'Expand' };
   toggleBtn.title = titles[viewMode] || 'Toggle';
-  toggleBtn.addEventListener('click', () => { toggleChar(idx); });
+  toggleBtn.addEventListener('click', () => { toggleChar(sectionIdx(section)); });
 
   const selCb = document.createElement('input');
   selCb.type = 'checkbox';
@@ -541,6 +555,7 @@ function buildSection(char, idx) {
   selCb.dataset.idx = idx;
   selCb.checked = selectedIndices.has(idx);
   selCb.addEventListener('change', () => {
+    const idx = sectionIdx(section);
     if (selCb.checked) selectedIndices.add(idx); else selectedIndices.delete(idx);
     updateMsBar();
   });
@@ -551,7 +566,7 @@ function buildSection(char, idx) {
   infoCell.className = 'char-info-cell';
 
   const charLevel = char.level != null ? Number(char.level) : 0;
-  const arcaneRow = buildSymbolRow(typeof ARCANE_SYMBOLS !== 'undefined' ? ARCANE_SYMBOLS : [], char, idx, charLevel);
+  const arcaneRow = buildSymbolRow(typeof ARCANE_SYMBOLS !== 'undefined' ? ARCANE_SYMBOLS : [], char, section, charLevel);
   arcaneRow.className = 'arcane-symbols-row symbols-row';
 
   const spriteWrap = document.createElement('div');
@@ -632,10 +647,10 @@ function buildSection(char, idx) {
     }
   }
 
-  const sacredRow = buildSymbolRow(typeof SACRED_SYMBOLS !== 'undefined' ? SACRED_SYMBOLS : [], char, idx, charLevel);
+  const sacredRow = buildSymbolRow(typeof SACRED_SYMBOLS !== 'undefined' ? SACRED_SYMBOLS : [], char, section, charLevel);
   sacredRow.className = 'sacred-symbols-row symbols-row';
 
-  const grandSacredRow = buildSymbolRow(typeof GRAND_SACRED_SYMBOLS !== 'undefined' ? GRAND_SACRED_SYMBOLS : [], char, idx, charLevel);
+  const grandSacredRow = buildSymbolRow(typeof GRAND_SACRED_SYMBOLS !== 'undefined' ? GRAND_SACRED_SYMBOLS : [], char, section, charLevel);
   grandSacredRow.className = 'grand-sacred-symbols-row symbols-row';
 
   const middleWrap = document.createElement('div');
@@ -727,6 +742,7 @@ function buildSection(char, idx) {
           ozSelect.appendChild(opt);
         });
         ozSelect.addEventListener('change', (e) => {
+          const idx = sectionIdx(section);
           const val = parseInt(e.target.value, 10);
           chars[idx].gear[slot] = chars[idx].gear[slot] || {};
           chars[idx].gear[slot].stars = val;
@@ -765,6 +781,7 @@ function buildSection(char, idx) {
         });
         
         compactStarInput.addEventListener('change', () => {
+          const idx = sectionIdx(section);
           const val = parseInt(compactStarInput.value, 10) || 0;
           const maxStars = typeof getMaxStars === 'function' ? getMaxStars(slot, gd.item) : 25;
           const clamped = Math.max(0, Math.min(maxStars, val));
@@ -826,7 +843,7 @@ function buildSection(char, idx) {
     updateBottomForOverall(section, true, /*skipSave=*/true);
   }
 
-  setupDnD(section, idx);
+  setupDnD(section);
 
   return section;
 }
@@ -1145,6 +1162,7 @@ function buildSlot(char, charIdx, slot, section) {
   renderGearIcon(iconWrap, tierForIcon, slot, currentItem, canonicalClass);
 
   function applyStarValue() {
+    const charIdx = sectionIdx(section);
     const itemLabel = chars[charIdx].gear[slot]?.item ?? 'None';
     const fixedStars = typeof getFixedStars === 'function' ? getFixedStars(slot, itemLabel) : null;
     let v;
@@ -1167,6 +1185,7 @@ function buildSlot(char, charIdx, slot, section) {
     syncSetsCell(section);
   }
   starInput.addEventListener('focus', () => {
+    const charIdx = sectionIdx(section);
     const itemLabel = chars[charIdx].gear[slot]?.item ?? 'None';
     if (typeof getFixedStars === 'function' && getFixedStars(slot, itemLabel) != null) return;
     starInput.select();
@@ -1179,6 +1198,7 @@ function buildSlot(char, charIdx, slot, section) {
   starInput.addEventListener('blur', () => starInput.dispatchEvent(new Event('change')));
 
   ozSel.addEventListener('change', () => {
+    const charIdx = sectionIdx(section);
     const lv = parseInt(ozSel.value, 10);
     chars[charIdx].gear[slot].stars = lv;
     save();
@@ -1187,6 +1207,7 @@ function buildSlot(char, charIdx, slot, section) {
   });
 
   sel.addEventListener('change', () => {
+    const charIdx = sectionIdx(section);
     const newItem   = sel.value;
     let newTier     = ITEM_TIER[newItem] ?? 'None';
     if (slot === 'Secondary Weapon' && char.cls !== 'Zero' && newItem !== 'None' && newTier === 'None') {

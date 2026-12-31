@@ -202,8 +202,19 @@ function showTempStatus(idx, msg, cls, ms = 3000) {
 /* ────────────────────────────────────────────────────────────────
    DRAG & DROP
 ──────────────────────────────────────────────────────────────── */
+let _dndTarget = null;  // the one row currently showing a drop indicator
+
 function _dndClearIndicators() {
-  document.querySelectorAll('.char-section').forEach(s => s.classList.remove('drop-before', 'drop-after'));
+  if (_dndTarget) _dndTarget.classList.remove('drop-before', 'drop-after');
+  _dndTarget = null;
+}
+
+function _dndShowIndicator(section, before) {
+  const cls = before ? 'drop-before' : 'drop-after';
+  if (_dndTarget === section && section.classList.contains(cls)) return;
+  _dndClearIndicators();
+  section.classList.add(cls);
+  _dndTarget = section;
 }
 
 function _dndDropBefore(section, clientY) {
@@ -211,12 +222,37 @@ function _dndDropBefore(section, clientY) {
   return clientY < rect.top + rect.height / 2;
 }
 
-function setupDnD(section, idx) {
+/**
+ * Moves a character to a new position by moving its existing row, instead of rebuilding the list.
+ * Rows look up their index with sectionIdx(), so only the rows between the two positions are renumbered.
+ * @param {number} from - Current index in chars
+ * @param {number} to - Index in chars after the move
+ */
+function moveChar(from, to) {
+  if (from === to) return;
+  const list = document.getElementById('char-list');
+  const rows = [...list.querySelectorAll('.char-section')];
+
+  // Open menus and panels hold the old index
+  document.querySelectorAll('.gear-sel-panel, .handle-menu').forEach(el => el.remove());
+  if (typeof closeIAPanel === 'function') closeIAPanel();
+
+  const [movedChar] = chars.splice(from, 1);
+  chars.splice(to, 0, movedChar);
+  save();
+
+  list.insertBefore(rows[from], to > from ? rows[to].nextSibling : rows[to]);
+  const [movedRow] = rows.splice(from, 1);
+  rows.splice(to, 0, movedRow);
+  for (let i = Math.min(from, to); i <= Math.max(from, to); i++) setRowIndex(rows[i], i);
+}
+
+function setupDnD(section) {
   const handle = section.querySelector('.drag-handle');
   if (handle) {
     handle.draggable = true;
     handle.addEventListener('dragstart', (e) => {
-      dragSrcIdx = idx;
+      dragSrcIdx = sectionIdx(section);
       e.dataTransfer.effectAllowed = 'move';
       setTimeout(() => section.style.opacity = '.4', 0);
     });
@@ -230,36 +266,22 @@ function setupDnD(section, idx) {
   section.addEventListener('dragover', (e) => {
     e.preventDefault();
     e.dataTransfer.dropEffect = 'move';
-    if (dragSrcIdx === null || dragSrcIdx === idx) return;
-
-    document.querySelectorAll('.char-section').forEach(s => {
-      if (s !== section) s.classList.remove('drop-before', 'drop-after');
-    });
-    const before = _dndDropBefore(section, e.clientY);
-    section.classList.toggle('drop-before', before);
-    section.classList.toggle('drop-after', !before);
+    if (dragSrcIdx === null || dragSrcIdx === sectionIdx(section)) return;
+    _dndShowIndicator(section, _dndDropBefore(section, e.clientY));
   });
 
   section.addEventListener('dragleave', (e) => {
-    if (!section.contains(e.relatedTarget)) {
-      section.classList.remove('drop-before', 'drop-after');
-    }
+    if (_dndTarget === section && !section.contains(e.relatedTarget)) _dndClearIndicators();
   });
 
   section.addEventListener('drop', (e) => {
     e.preventDefault();
-    if (dragSrcIdx === null || dragSrcIdx === idx) {
-      _dndClearIndicators();
-      return;
-    }
-
-    const before = _dndDropBefore(section, e.clientY);
     _dndClearIndicators();
+    const idx = sectionIdx(section);
+    if (dragSrcIdx === null || dragSrcIdx === idx) return;
 
-    const [moved] = chars.splice(dragSrcIdx, 1);
     const adj = dragSrcIdx < idx ? idx - 1 : idx;
-    chars.splice(before ? adj : adj + 1, 0, moved);
-    save();
-    render();
+    moveChar(dragSrcIdx, _dndDropBefore(section, e.clientY) ? adj : adj + 1);
+    dragSrcIdx = null;
   });
 }

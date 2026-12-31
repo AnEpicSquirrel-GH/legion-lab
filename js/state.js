@@ -76,6 +76,17 @@ function load() {
         }
       });
     }
+    // Fix gear saved before the Sweetwater preset resolved to a class-specific weapon
+    const weapon = char.gear?.['Weapon'];
+    if (weapon?.item === 'Sweetwater Weapon' && char.cls) {
+      const resolved = resolvePresetWeapon(char.cls, weapon.item);
+      if (resolved) {
+        weapon.item = resolved;
+        const heavy = getHeavySwordForLong(resolved); // Zero only
+        if (heavy) char.gear['Secondary Weapon'] = { ...char.gear['Secondary Weapon'], item: heavy };
+        needsSave = true;
+      }
+    }
   });
   if (needsSave) {
     save();
@@ -220,13 +231,13 @@ function getEffectiveLookupProxyUrl() {
 
 function worldToNexonRegion(world) {
   const w = (world || '').trim().toLowerCase();
-  if (w === 'luna' || w === 'solis') return 'europe';
+  if (w === 'luna' || w === 'solis' || w === 'europe') return 'europe';
   return 'north-america';
 }
 
 /* Client-side parse of Nexon ranking API JSON (used when fetching via CORS proxy without server). */
-const NEXON_RANKING_API_BASE = 'https://www.nexon.com/api/maplestory/no-auth/ranking/v2';
-const NEXON_WORLD_ID_TO_NAME = { 1: 'Bera', 19: 'Scania', 45: 'Kronos', 70: 'Hyperion' };
+const NEXON_RANKING_API_BASE = 'https://www.nexon.com/api/maplestory/ranking/v1/no-auth';
+const NEXON_WORLD_ID_TO_NAME = { 1: 'Bera', 19: 'Scania', 30: 'Luna', 45: 'Kronos', 46: 'Solis', 70: 'Hyperion' };
 
 function isLikelyPromoImage(url) {
   if (!url || typeof url !== 'string') return true;
@@ -260,7 +271,7 @@ function parseNexonRankingApiResponse(bodyStr, searchName) {
 
 async function lookupViaProxy(trimmed, nexonRegion, proxyUrl, debugOut) {
   const apiRegion = nexonRegion === 'europe' ? 'eu' : 'na';
-  const nexonApiUrl = NEXON_RANKING_API_BASE + '/' + apiRegion + '?type=overall&id=legendary&reboot_index=0&page_index=1&character_name=' + encodeURIComponent(trimmed);
+  const nexonApiUrl = NEXON_RANKING_API_BASE + '/' + apiRegion + '/overall?type=overall&id=legendary&reboot_index=0&page_index=1&character_name=' + encodeURIComponent(trimmed);
   const proxyFetchUrl = proxyUrl.replace(/\?.*$/, '') + (proxyUrl.indexOf('?') >= 0 ? '&' : '?') + 'url=' + encodeURIComponent(nexonApiUrl);
   const res = await fetch(proxyFetchUrl, { method: 'GET' });
   if (debugOut) {
