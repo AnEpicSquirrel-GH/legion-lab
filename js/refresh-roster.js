@@ -1,7 +1,7 @@
 'use strict';
 
 /* ────────────────────────────────────────────────────────────────
-   REFRESH ROSTER (dev mode only for now)
+   REFRESH ROSTER
    Searches Nexon again for every character on the roster and updates
    what Nexon shares: level, class, world and sprite. Gear, symbols and
    Inner Ability are never touched. Characters that fail are left as they
