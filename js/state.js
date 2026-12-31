@@ -220,13 +220,13 @@ function getEffectiveLookupProxyUrl() {
 
 function worldToNexonRegion(world) {
   const w = (world || '').trim().toLowerCase();
-  if (w === 'luna' || w === 'solis') return 'europe';
+  if (w === 'luna' || w === 'solis' || w === 'europe') return 'europe';
   return 'north-america';
 }
 
 /* Client-side parse of Nexon ranking API JSON (used when fetching via CORS proxy without server). */
 const NEXON_RANKING_API_BASE = 'https://www.nexon.com/api/maplestory/ranking/v1/no-auth';
-const NEXON_WORLD_ID_TO_NAME = { 1: 'Bera', 19: 'Scania', 45: 'Kronos', 70: 'Hyperion' };
+const NEXON_WORLD_ID_TO_NAME = { 1: 'Bera', 19: 'Scania', 30: 'Luna', 45: 'Kronos', 46: 'Solis', 70: 'Hyperion' };
 
 function isLikelyPromoImage(url) {
   if (!url || typeof url !== 'string') return true;

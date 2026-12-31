@@ -21,7 +21,9 @@ const NEXON_RANKING_API_BASE = 'https://www.nexon.com/api/maplestory/ranking/v1/
 const NEXON_WORLD_ID_TO_NAME = {
   1: 'Bera',
   19: 'Scania',
+  30: 'Luna',
   45: 'Kronos',
+  46: 'Solis',
   70: 'Hyperion',
   // Add more as needed
 };
