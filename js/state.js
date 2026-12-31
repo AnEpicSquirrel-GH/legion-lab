@@ -76,9 +76,9 @@ function load() {
         }
       });
     }
-    // Fix gear saved before the Sweetwater preset resolved to a class-specific weapon
+    // Fix gear saved with a generic weapon name (e.g. before the class was supported); keeps stars
     const weapon = char.gear?.['Weapon'];
-    if (weapon?.item === 'Sweetwater Weapon' && char.cls) {
+    if (weapon && Object.hasOwn(PRESET_WEAPON_TO_TIER, weapon.item) && char.cls) {
       const resolved = resolvePresetWeapon(char.cls, weapon.item);
       if (resolved) {
         weapon.item = resolved;
