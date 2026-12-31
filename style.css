@@ -2244,7 +2244,14 @@ body.symbol-spinners-enabled .symbol-spinner { display: flex; }
 /* The lines take exactly the space of the icon and the stars, so rows keep their height */
 .potential-view .slot-body > .gear-icon-wrap,
 .potential-view .slot-body > .star-row-wrap { display: none; }
-.slot-body > .pot-cell { height: 91px; }
+/* Centered in all the space under the item name. 94px less the margin = icon + stars; the margin evens out the slot's padding */
+.potential-view .slot-body > .pot-cell {
+  display: flex;
+  flex: 1 0 94px;
+  flex-direction: column;
+  justify-content: center;
+  margin-bottom: -3px;
+}
 
 .pot-table {
   background: rgba(30, 30, 30, 0.95);
@@ -2254,6 +2261,14 @@ body.symbol-spinners-enabled .symbol-spinner { display: flex; }
 }
 .pot-table .ia-header { padding: 4px 2px; white-space: nowrap; }
 .bonus-view .pot-table .ia-header { letter-spacing: 0; }
+.pot-table .ia-line-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 4px 0;  /* the font sits slightly high in its line */
+}
+.pot-table .ia-line-btn:last-child { border-bottom: none; }
 .pot-table .pot-fixed { cursor: default; }
 .pot-table .pot-open { box-shadow: inset 0 0 0 1px #fff; }
 .pot-none {
@@ -2274,10 +2289,10 @@ body.symbol-spinners-enabled .symbol-spinner { display: flex; }
   height: 176px;
   grid-template-rows: 24px 64px 24px 64px;
 }
-.potential-view .compact-star-wrap { padding: 0 3px 3px; }
+.potential-view .compact-star-wrap { padding: 0 3px; }
 .potential-view .compact-star-wrap > :not(.pot-cell) { display: none; }
 .compact-star-wrap .ia-header { display: none; }
-.compact-star-wrap .ia-line-btn { min-height: 0; padding: 3px 4px; }
+.compact-star-wrap .ia-line-btn { min-height: 0; height: 20px; }
 
 /* Collapsed: three lines side by side in the place of the item name */
 .summary-row > .pot-mini {
@@ -2293,10 +2308,7 @@ body.symbol-spinners-enabled .symbol-spinner { display: flex; }
   flex: 1 1 0;
   min-width: 0;
   min-height: 0;
-  padding: 0 1px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  padding: 2px 1px 0;
   border-bottom: none;
   border-right: 1px solid rgba(0, 0, 0, 0.35);
   font-size: 8.5px;
