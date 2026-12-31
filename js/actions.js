@@ -227,26 +227,6 @@ function showTempStatus(idx, msg, cls, ms = 3000) {
 /* ────────────────────────────────────────────────────────────────
    DRAG & DROP
 ──────────────────────────────────────────────────────────────── */
-let _dndTarget = null;  // the one row currently showing a drop indicator
-
-function _dndClearIndicators() {
-  if (_dndTarget) _dndTarget.classList.remove('drop-before', 'drop-after');
-  _dndTarget = null;
-}
-
-function _dndShowIndicator(section, before) {
-  const cls = before ? 'drop-before' : 'drop-after';
-  if (_dndTarget === section && section.classList.contains(cls)) return;
-  _dndClearIndicators();
-  section.classList.add(cls);
-  _dndTarget = section;
-}
-
-function _dndDropBefore(section, clientY) {
-  const rect = section.getBoundingClientRect();
-  return clientY < rect.top + rect.height / 2;
-}
-
 /**
  * Moves a character to a new position by moving its existing row, instead of rebuilding the list.
  * Rows look up their index with sectionIdx(), so only the rows between the two positions are renumbered.
@@ -272,41 +252,131 @@ function moveChar(from, to) {
   for (let i = Math.min(from, to); i <= Math.max(from, to); i++) setRowIndex(rows[i], i);
 }
 
+const DRAG_START_PX = 5;           // less movement than this is a click, which opens the row menu
+const DRAG_SCROLL_EDGE_PX = 90;    // the page scrolls while the pointer is this close to the top or bottom
+const DRAG_SCROLL_MAX_SPEED = 2.4; // pixels per millisecond, right at the edge
+
+let endRowDrag = null;  // set while a row is held
+
+/** Lets the row's handle drag it. The other rows shift to preview the order that letting go would give. */
 function setupDnD(section) {
   const handle = section.querySelector('.drag-handle');
-  if (handle) {
-    handle.draggable = true;
-    handle.addEventListener('dragstart', (e) => {
-      dragSrcIdx = sectionIdx(section);
-      e.dataTransfer.effectAllowed = 'move';
-      setTimeout(() => section.style.opacity = '.4', 0);
+  handle.addEventListener('pointerdown', (down) => {
+    if (down.button !== 0 || !down.isPrimary || endRowDrag) return;
+    handle.setPointerCapture(down.pointerId);
+    const stop = new AbortController();
+    const on = (type, fn) => document.addEventListener(type, fn, { signal: stop.signal });
+    let drag = null;
+
+    on('pointermove', (e) => {
+      if (e.pointerId !== down.pointerId) return;
+      if (!drag && Math.abs(e.clientY - down.clientY) >= DRAG_START_PX) drag = startRowDrag(section, down);
+      if (drag) drag.pointerY = e.clientY;
     });
-    handle.addEventListener('dragend', () => {
-      section.style.opacity = '';
-      _dndClearIndicators();
-      dragSrcIdx = null;
-    });
+    const finish = (commit) => {
+      stop.abort();
+      if (!drag) return;
+      endRowDrag(commit);
+      swallowNextClick();
+    };
+    on('pointerup', (e) => { if (e.pointerId === down.pointerId) finish(true); });
+    on('pointercancel', (e) => { if (e.pointerId === down.pointerId) finish(false); });
+    on('keydown', (e) => { if (e.key === 'Escape' && drag) finish(false); });
+  });
+}
+
+/** Letting go also sends a click, which would open the row menu. After Escape that click comes later, on release. */
+function swallowNextClick() {
+  const swallow = (e) => { e.stopPropagation(); e.preventDefault(); };
+  const stop = new AbortController();
+  window.addEventListener('click', swallow, { capture: true, once: true, signal: stop.signal });
+  window.addEventListener('pointerdown', () => stop.abort(), { capture: true, signal: stop.signal });
+}
+
+function startRowDrag(section, down) {
+  const list = document.getElementById('char-list');
+  const rows = [...list.querySelectorAll('.char-section')];
+  const from = sectionIdx(section);
+  const scroller = document.scrollingElement;
+  const startScroll = scroller.scrollTop;
+  // Measured once: shifting rows with transforms does not change the layout
+  const boxes = rows.map(row => ({ top: row.offsetTop, bottom: row.offsetTop + row.offsetHeight }));
+  const held = boxes[from];
+  const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
+  const shift = held.bottom - held.top + gap;
+  const drag = { pointerY: down.clientY };
+  let to = from;
+  let frame = 0;
+  let lastTime = performance.now();
+
+  list.classList.add('dragging');
+  list.style.overflowAnchor = 'none'; // the browser must not scroll to follow rows that change place
+  section.classList.add('held');
+
+  /** A row gives way once the held row's leading edge passes its middle. */
+  function findTarget(offset) {
+    let target = from;
+    if (offset > 0) while (target < rows.length - 1 && held.bottom + offset > (boxes[target + 1].top + boxes[target + 1].bottom) / 2) target++;
+    else while (target > 0 && held.top + offset < (boxes[target - 1].top + boxes[target - 1].bottom) / 2) target--;
+    return target;
   }
 
-  section.addEventListener('dragover', (e) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
-    if (dragSrcIdx === null || dragSrcIdx === sectionIdx(section)) return;
-    _dndShowIndicator(section, _dndDropBefore(section, e.clientY));
-  });
+  function shiftOf(i, target) {
+    if (i > from && i <= target) return -shift;
+    if (i < from && i >= target) return shift;
+    return 0;
+  }
 
-  section.addEventListener('dragleave', (e) => {
-    if (_dndTarget === section && !section.contains(e.relatedTarget)) _dndClearIndicators();
-  });
+  function showTarget(target) {
+    if (target === to) return;
+    for (let i = Math.min(from, to, target); i <= Math.max(from, to, target); i++) {
+      const y = shiftOf(i, target);
+      if (i !== from && y !== shiftOf(i, to)) rows[i].style.transform = y ? `translateY(${y}px)` : '';
+    }
+    to = target;
+  }
 
-  section.addEventListener('drop', (e) => {
-    e.preventDefault();
-    _dndClearIndicators();
-    const idx = sectionIdx(section);
-    if (dragSrcIdx === null || dragSrcIdx === idx) return;
+  function autoScroll(elapsed) {
+    const y = drag.pointerY;
+    const below = y - (window.innerHeight - DRAG_SCROLL_EDGE_PX);
+    const above = DRAG_SCROLL_EDGE_PX - y;
+    // Only in the direction of the drag, so picking up a row near the edge doesn't scroll
+    const depth = below > 0 && y > down.clientY ? below : above > 0 && y < down.clientY ? -above : 0;
+    if (!depth) return;
+    const strength = Math.min(1, Math.abs(depth) / DRAG_SCROLL_EDGE_PX);
+    const step = Math.max(1, strength * strength * DRAG_SCROLL_MAX_SPEED * elapsed);
+    scroller.scrollBy({ top: Math.sign(depth) * step, behavior: 'instant' });
+  }
 
-    const adj = dragSrcIdx < idx ? idx - 1 : idx;
-    moveChar(dragSrcIdx, _dndDropBefore(section, e.clientY) ? adj : adj + 1);
-    dragSrcIdx = null;
-  });
+  function update() {
+    const wanted = drag.pointerY - down.clientY + scroller.scrollTop - startScroll;
+    const offset = Math.max(boxes[0].top - held.top, Math.min(boxes[rows.length - 1].bottom - held.bottom, wanted));
+    section.style.transform = `translateY(${offset}px)`;
+    showTarget(findTarget(offset));
+  }
+
+  function tick(now) {
+    autoScroll(Math.min(50, Math.max(0, now - lastTime)));
+    lastTime = now;
+    update();
+    frame = requestAnimationFrame(tick);
+  }
+  frame = requestAnimationFrame(tick);
+
+  endRowDrag = (commit) => {
+    cancelAnimationFrame(frame);
+    endRowDrag = null;
+    if (commit) update();
+    const before = section.getBoundingClientRect().top;
+    list.classList.remove('dragging');
+    rows.forEach(row => { row.style.transform = ''; });
+    // The list may have been rebuilt during the drag, for example by Refresh Roster
+    if (commit && section.isConnected) moveChar(from, to);
+    const after = section.getBoundingClientRect().top;
+
+    const settle = section.animate([{ transform: `translateY(${before - after}px)` }, { transform: 'none' }], { duration: 150, easing: 'ease-out' });
+    settle.onfinish = settle.oncancel = () => section.classList.remove('held');
+    requestAnimationFrame(() => { list.style.overflowAnchor = ''; });
+  };
+  return drag;
 }
