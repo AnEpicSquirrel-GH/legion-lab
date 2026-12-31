@@ -155,6 +155,7 @@ body {
   width: fit-content;
   max-width: 100%;
   max-height: min(calc(100vh - 200px), 88vh);
+  isolation: isolate; /* drag indicator repaints one row, not the whole list */
 }
 /* Zebra: odd-indexed character cards have cell backings 15% darker (not text, icons, image, or gear) */
 .char-section.zebra-odd { background: color-mix(in srgb, var(--bg-dark) 85%, black 15%); }

@@ -89,7 +89,7 @@ function buildIALineButton(char, idx, lineNum, lineData) {
   if (!isLocked) {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      openIAPanel(char, idx, lineNum, btn);
+      openIAPanel(char, parseInt(btn.dataset.idx, 10), lineNum, btn);
     });
   }
   
