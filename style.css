@@ -2007,6 +2007,14 @@ body.symbol-spinners-enabled .symbol-spinner { display: flex; }
 /* ── Tooltip-like title override ──────────────────────────── */
 [title] { cursor: default; }
 
+/* Refresh Roster */
+#refreshOverlay .modal { width: 520px; max-width: 95vw; }
+#refreshStatus { font-size: 13px; }
+.refresh-list { margin-top: 14px; font-size: 12px; }
+.refresh-list h3 { font-size: 13px; margin-bottom: 4px; }
+.refresh-list ul { max-height: 30vh; overflow-y: auto; padding-left: 18px; line-height: 1.6; overflow-wrap: anywhere; }
+.refresh-failed h3 { color: #e8776b; }
+
 /* Legion Backup: only Export + Import buttons visible; file input is programmatic only. */
 #backupOverlay .backup-actions {
   display: flex;

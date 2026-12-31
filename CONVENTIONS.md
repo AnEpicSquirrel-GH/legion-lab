@@ -13,6 +13,7 @@ Keep the codebase maintainable and avoid bloating the wrong files.
 | **State** | `js/state.js` | `chars`, `save()`, `load()`, migration. |
 | **User actions** | `js/actions.js` | Toggle, delete, edit, drag-and-drop. |
 | **Modals & wiring** | `js/modal.js`, `js/app.js` | Open/close modals, event listeners, init. |
+| **Refresh Roster (dev mode)** | `js/refresh-roster.js` | Re-search every character on Nexon and update level, class, world, sprite. |
 
 ## Rules of thumb
 
