@@ -375,6 +375,7 @@ function render() {
   chars.forEach((c, i) => fragment.appendChild(buildSection(c, i)));
   list.appendChild(fragment);
   updateToggleBtn();
+  updateGearViewAllBtn();
   if (typeof multiSelectMode !== 'undefined' && multiSelectMode) {
     list.classList.add('multiselect-active');
   }

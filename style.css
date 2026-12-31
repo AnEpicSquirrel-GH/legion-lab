@@ -136,7 +136,7 @@ body {
   line-height: 1;
 }
 .btn-icon:hover { color: var(--text); background: var(--bg-hover); }
-#toggleAllBtn { min-width: 9.5em; }
+#toggleAllBtn, #gearViewAllBtn { min-width: 9.5em; }
 
 /* ── Character list ───────────────────────────────────────── */
 #char-list {
@@ -2230,8 +2230,9 @@ body.symbol-spinners-enabled .symbol-spinner { display: flex; }
   cursor: pointer;
   transition: color .1s;
 }
-.gear-view-btn:hover { color: var(--text); }
-.potential-view .gear-view-btn { color: #B4E500; }
+/* White means Potential, so the grey Starforce icon only brightens a little on hover */
+.gear-view-btn:hover { color: #b8b8b8; }
+.potential-view .gear-view-btn { color: #fff; }
 .char-section.collapsed .gear-view-btn { bottom: 2px; padding: 1px; }
 /* Bonus Potential has its own color, because compact and collapsed rows show no header */
 .bonus-view .gear-view-btn,

@@ -165,6 +165,20 @@ function toggleGearView(idx) {
   hidePotentialTooltip();
   const section = document.querySelector(`#char-list .char-section[data-idx="${idx}"]`);
   if (section) applyGearView(section, char);
+  updateGearViewAllBtn();
+}
+
+/** Switches every character to the view most of them are not in: Starforce or Potential. */
+function toggleAllGearViews() {
+  const target = getGearViewAllTarget();
+  chars.forEach(c => { c.gearView = target; });
+  save();
+  closeIAPanel();
+  hidePotentialTooltip();
+  document.querySelectorAll('#char-list .char-section').forEach(section => {
+    applyGearView(section, chars[sectionIdx(section)]);
+  });
+  updateGearViewAllBtn();
 }
 
 function deleteChar(idx) {

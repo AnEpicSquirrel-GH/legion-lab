@@ -8,6 +8,7 @@ const KNOWN_WORLDS = ['Kronos','Hyperion','Scania','Bera','Solis','Luna'];
    TOP-BAR CONTROLS
 ──────────────────────────────────────────────────────────────── */
 document.getElementById('toggleAllBtn').addEventListener('click', toggleAll);
+document.getElementById('gearViewAllBtn').addEventListener('click', toggleAllGearViews);
 document.getElementById('openAddBtn').addEventListener('click', openModal);
 document.getElementById('openAddBtn2').addEventListener('click', openModal);
 

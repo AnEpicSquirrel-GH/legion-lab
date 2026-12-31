@@ -41,6 +41,17 @@ function applyGearView(section, char) {
   if (on) SLOTS.forEach(slot => syncPotentialCells(section, slot));
 }
 
+/** The view the "all" button offers: the opposite of the majority. Bonus Potential counts as Potential. */
+function getGearViewAllTarget() {
+  const inPotential = chars.filter(c => getGearView(c) !== 'starforce').length;
+  return inPotential > chars.length / 2 ? 'starforce' : 'potential';
+}
+
+function updateGearViewAllBtn() {
+  document.getElementById('gearViewAllBtn').textContent =
+    getGearViewAllTarget() === 'potential' ? 'All Potential' : 'All Starforce';
+}
+
 /** Redraws the lines of one slot (expanded, compact and collapsed). Does nothing in the Starforce view. */
 function syncPotentialCells(section, slot) {
   if (!section.classList.contains('potential-view')) return;
