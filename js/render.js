@@ -375,6 +375,7 @@ function render() {
   chars.forEach((c, i) => fragment.appendChild(buildSection(c, i)));
   list.appendChild(fragment);
   updateToggleBtn();
+  updateGearViewAllBtn();
   if (typeof multiSelectMode !== 'undefined' && multiSelectMode) {
     list.classList.add('multiselect-active');
   }
@@ -549,6 +550,12 @@ function buildSection(char, idx) {
   toggleBtn.title = titles[viewMode] || 'Toggle';
   toggleBtn.addEventListener('click', () => { toggleChar(sectionIdx(section)); });
 
+  const viewBtn = document.createElement('button');
+  viewBtn.type = 'button';
+  viewBtn.className = 'gear-view-btn';
+  viewBtn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg>';
+  viewBtn.addEventListener('click', () => { toggleGearView(sectionIdx(section)); });
+
   const selCb = document.createElement('input');
   selCb.type = 'checkbox';
   selCb.className = 'row-select-cb';
@@ -559,7 +566,7 @@ function buildSection(char, idx) {
     if (selCb.checked) selectedIndices.add(idx); else selectedIndices.delete(idx);
     updateMsBar();
   });
-  meta.append(selCb, toggleBtn, handle);
+  meta.append(selCb, toggleBtn, handle, viewBtn);
 
   /* ── character info cell ── */
   const infoCell = document.createElement('div');
@@ -681,7 +688,11 @@ function buildSection(char, idx) {
   [ROW_1_SLOTS, ROW_2_SLOTS].forEach(rowSlots => {
     const summaryRow = document.createElement('div');
     summaryRow.className = 'summary-row';
-    rowSlots.forEach(slot => summaryRow.appendChild(buildSummaryChip(char, slot)));
+    rowSlots.forEach(slot => {
+      const mini = buildPotentialCell(slot);
+      mini.classList.add('pot-mini');
+      summaryRow.append(buildSummaryChip(char, slot), mini);
+    });
     summary.appendChild(summaryRow);
   });
 
@@ -814,6 +825,7 @@ function buildSection(char, idx) {
       } else {
         compactStarWrap.style.background = '#373737';
       }
+      compactStarWrap.appendChild(buildPotentialCell(slot));
       compactStarRow.appendChild(compactStarWrap);
     });
     compactGear.appendChild(compactStarRow);
@@ -842,6 +854,8 @@ function buildSection(char, idx) {
   if (ITEM_META[topItem]?.isOverall) {
     updateBottomForOverall(section, true, /*skipSave=*/true);
   }
+
+  applyGearView(section, char);
 
   setupDnD(section);
 
@@ -908,6 +922,7 @@ function buildSummaryChip(char, slot) {
 /** Finds a chip in the section's summary and refreshes its style + text. */
 function syncChip(section, slot, itemLabel, stars) {
   if (!section) return;
+  syncPotentialCells(section, slot);
   const chip = section.querySelector(`.summary-chip[data-slot="${slot}"]`);
   if (chip) applyChipStyle(chip, itemLabel, stars);
 }
@@ -1084,6 +1099,7 @@ function buildSlot(char, charIdx, slot, section) {
 
   const iconWrap = document.createElement('div');
   iconWrap.className = 'gear-icon-wrap';
+  attachPotentialTooltip(iconWrap, slot);
 
   const starRow = document.createElement('div');
   starRow.className = 'star-row';
@@ -1309,7 +1325,7 @@ function buildSlot(char, charIdx, slot, section) {
   const starWrap = document.createElement('div');
   starWrap.className = 'star-row-wrap';
   starWrap.append(starRow, ozRow);
-  body.append(selWrap, iconWrap, starWrap, noneTxt);
+  body.append(selWrap, iconWrap, starWrap, noneTxt, buildPotentialCell(slot));
   slotEl.append(hdr, body);
   return slotEl;
 }
