@@ -135,6 +135,8 @@ const ITEM_ICON_OVERRIDE = {
   'Frozen Talisman':         'Frozen_Talisman',
   'Frozen Brace Band':       'Frozen_Brace_Band',
   'Frozen Compass':          'Frozen_Compass',
+  'Frozen Keir':             'Frozen_Keir',
+  'Frozen Intempestus Quill': 'Frozen_Intempestus_Quill',
   'Sacred Rosary':           'Sacred_Rosary',
   'Deimos Warrior Shield':   'Deimos_Warrior_Shield',
   'Deimos Sage Shield':      'Deimos_Sage_Shield',
@@ -187,6 +189,8 @@ const ITEM_ICON_OVERRIDE = {
   "Princess No's Leaf": "Princess_No's_Leaf",
   "Princess No's Brace Band": "Princess_No's_Brace_Band",
   "Princess No's Compass": "Princess_No's_Compass",
+  "Princess No's Keir": "Princess_No's_Keir",
+  "Princess No's Quill": "Princess_No's_Quill",
   'Ereve Brilliance':        'Ereve_Brilliance',
   'Soul Shield of Justice': 'Soul_Shield_of_Justice',
   'Noble Bladebinder':       'Noble_Bladebinder',
@@ -218,6 +222,8 @@ const ITEM_ICON_OVERRIDE = {
   'Silver Blossom Emblem':             'Silver_Blossom_Emblem',
   'Silver Sword Emblem':               'Silver_Sword_Emblem',
   'Silver Guardian Emblem':            'Silver_Guardian_Emblem',
+  'Silver Knight Emblem':              'Silver_Knight_Emblem',
+  'Silver Summoner Emblem':            'Silver_Summoner_Emblem',
   'Silver Forest Emblem':              'Silver_Forest_Emblem',
   // Emblems — Gold tier
   'Gold Maple Leaf Emblem':          'Gold_Maple_Leaf_Emblem',
@@ -247,6 +253,8 @@ const ITEM_ICON_OVERRIDE = {
   'Eternal Time Emblem':             'Eternal_Time_Emblem',
   'Gold Sword Emblem':               'Gold_Sword_Emblem',
   'Gold Guardian Emblem':            'Gold_Guardian_Emblem',
+  'Gold Knight Emblem':              'Gold_Knight_Emblem',
+  'Gold Summoner Emblem':            'Gold_Summoner_Emblem',
   'Gold Forest Emblem':              'Gold_Forest_Emblem',
 };
 
@@ -319,6 +327,8 @@ const SECONDARY_ICON_MAP = {
   'Lv. 100 Secondary|Lynn':          'Golden_Pearl_Leaf',    // Leaf (Jianghu; shared leaf asset)
   'Lv. 100 Secondary|Ren':           'Violet_Imugi_Gem',      // Imugi Gem (Anima)
   'Lv. 100 Secondary|Sia Astelle':   'Evolving_Compass',      // Compass (Shine)
+  'Lv. 100 Secondary|Erel Light':    'Evolving_Keir',         // Keir (Shine)
+  'Lv. 100 Secondary|Lethe':         'Evolving_Nox_Quill',    // Quill (Demon)
   // Kinesis: Chess Piece (Friends World; not Hex Seeker)
   'Lv. 100 Secondary|Kinesis':       'Queen_Chess_Piece',
   'Lv. 100 Secondary|Zero':          "Dragon_Master's_Legacy", // Transcendent: no traditional secondary (Heavy Sword in slot)
@@ -389,6 +399,9 @@ const SECONDARY_ICON_MAP = {
   'Boundless Brace Band|Mo Xuan': 'Boundless_Brace_Band',
   // Shine
   'Evolving Compass|Sia Astelle': 'Evolving_Compass',
+  'Evolving Keir|Erel Light': 'Evolving_Keir',
+  // Demon
+  'Evolving Nox Quill|Lethe': 'Evolving_Nox_Quill',
 
   // ── Princess No Secondary (wiki-aligned per class) ──────────────────
   // No Warrior fallback for Skull Armor; only Buccaneer has explicit Princess_No's_Skull_Armor
@@ -456,6 +469,8 @@ const SECONDARY_ICON_MAP = {
   "Princess No Secondary|Hayato":                     "Princess_No's_Wakizashi",
   "Princess No Secondary|Kanna":                      "Princess_No's_Talisman",
   "Princess No Secondary|Sia Astelle":                "Princess_No's_Compass",
+  "Princess No Secondary|Erel Light":                 "Princess_No's_Keir",
+  "Princess No Secondary|Lethe":                      "Princess_No's_Quill",
   "Princess No Secondary|Lynn":                      "Princess_No's_Leaf",
   "Princess No Secondary|Ren":                       "Princess_No's_Imugi_Gem",
 

@@ -22,7 +22,7 @@ const WEAPON_TYPE_PRIORITY = [
   'Claw', 'Dagger', 'Cane', 'Shining Rod', 'Memorial Staff', 'Lucent Gauntlet', 'Psy-limiter', 'Celestial Light',
   'Knuckle', 'Gun', 'Hand Cannon', 'Soul Shooter', 'Whip Blade', 'Chain', 'Ritual Fan', 'Chakram',
   'Bladecaster', 'Martial Brace', 'Fan', 'Katana', 'Whispershot', 'Arm Cannon', 'Desperado',
-  'Long Sword', 'Heavy Sword', 'Sword',
+  'Long Sword', 'Heavy Sword', 'Sword', 'Gram', 'Dominium',
 ];
 
 /**
@@ -101,6 +101,9 @@ const LV100_SECONDARY_BY_CLASS = {
   'Kinesis': 'Queen Chess Piece',
   // Shine
   'Sia Astelle': 'Evolving Compass',
+  'Erel Light': 'Evolving Keir',
+  // Demon
+  'Lethe': 'Evolving Nox Quill',
 };
 
 /** Every class (except Zero) → named Frozen secondary. Used for Frozen Set and preset resolution. */
@@ -167,6 +170,9 @@ const FROZEN_SECONDARY_BY_CLASS = {
   'Kinesis': 'Frozen Queen Chess Piece',
   // Shine
   'Sia Astelle': 'Frozen Compass',
+  'Erel Light': 'Frozen Keir',
+  // Demon
+  'Lethe': 'Frozen Intempestus Quill',
 };
 
 /** Every class (except Zero) → named Princess No secondary. Used only for preset resolution; dropdown shows named items. */
@@ -233,6 +239,9 @@ const PRINCESS_NO_SECONDARY_BY_CLASS = {
   'Kinesis': "Princess No's Oriental King Chess Piece",
   // Shine
   'Sia Astelle': "Princess No's Compass",
+  'Erel Light': "Princess No's Keir",
+  // Demon
+  'Lethe': "Princess No's Quill",
 };
 
 /**

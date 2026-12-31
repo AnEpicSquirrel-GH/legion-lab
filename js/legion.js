@@ -74,6 +74,7 @@ const _L = {
   expThf:  ["Thief's Cunning",      'Explorer Thief',    ['Dmg +3% for 10s after debuffing (CD 20s)', 'Dmg +6% for 10s', 'Dmg +9% for 10s']],
   expPir:  ['Pirate Blessing',      'Explorer Pirate',   ['All Stats +20, HP/MP +350, Dmg Taken -5%', 'All Stats +30, HP/MP +525, Dmg Taken -7%', 'All Stats +40, HP/MP +700, Dmg Taken -9%']],
   cygnus:  ['Cygnus Blessing',      'Cygnus Knights',    ['ATK/MATK +7, Status Resist +2, Ele Resist +1%', 'ATK/MATK +9, Status Resist +3, Ele Resist +3%', 'ATK/MATK +11, Status Resist +4, Ele Resist +4%']],
+  shine:   ['Guiding Stars',        'Shine',             ['Buff Duration +4%, Crit Dmg +1%', 'Buff Duration +7%, Crit Dmg +2%', 'Buff Duration +10%, Crit Dmg +3%']],
   resist:  ['Spirit of Freedom',    'Resistance',        ['Invincibility 1s after reviving', 'Invincibility 2s after reviving', 'Invincibility 3s after reviving']],
 };
 
@@ -142,7 +143,10 @@ const LINK_SKILL = {
   'Lynn':                         ['Focus Spirit',         null, ['Boss Dmg +4%, Crit Rate +4%, HP/MP +3%', 'Boss Dmg +7%, Crit Rate +7%, HP/MP +4%', 'Boss Dmg +10%, Crit Rate +10%, HP/MP +5%']],
   'Mo Xuan':                      ['Qi Cultivation',       null, ['Boss Dmg +2%; +1%/stack vs boss (6 stacks)', 'Boss Dmg +4%; +2%/stack', 'Boss Dmg +6%; +3%/stack']],
   // Shine
-  'Sia Astelle':                  ['Tree of Stars',        null, ['Buff Duration +4%, Crit Dmg +1%', 'Buff Duration +7%, Crit Dmg +2%', 'Buff Duration +10%, Crit Dmg +3%']],
+  'Sia Astelle':                  _L.shine,
+  'Erel Light':                   _L.shine,
+  // Demon
+  'Lethe':                        ['Covenant',             null, ['Summoned Creature Dmg +4%', 'Summoned Creature Dmg +8%', 'Summoned Creature Dmg +12%']],
 };
 
 // LEGION_EFFECT[className] = [stat label, [B, A, S, SS, SSS]]
@@ -199,6 +203,8 @@ const LEGION_EFFECT = {
   'Lynn':                        ['Ignore DEF',               ['+1%','+2%','+3%','+5%','+6%']],
   'Mo Xuan':                     ['Critical Damage',          ['+1%','+2%','+3%','+5%','+6%']],
   'Sia Astelle':                 ['Abnormal Status Damage',   ['+1%','+2%','+3%','+5%','+6%']],
+  'Erel Light':                  ['Boss Damage',              ['+1%','+2%','+3%','+5%','+6%']],
+  'Lethe':                       ['All Stats',                ['+10, Max HP +500','+20, Max HP +1000','+30, Max HP +1500','+40, Max HP +2000','+50, Max HP +2500']],
 };
 
 // LINK_SKILL_ICON[skillName] = path to icon file
@@ -238,7 +244,8 @@ const LINK_SKILL_ICON = {
   'Elementalism':             _LS_DIR + 'Skill_Elementalism.png',
   'Focus Spirit':             _LS_DIR + 'Skill_Spirit_Guide_Blessing.png',
   'Qi Cultivation':           _LS_DIR + 'Skill_Qi_Cultivation.png',
-  'Tree of Stars':            _LS_DIR + 'Skill_Tree_of_Stars.png',
+  'Guiding Stars':            _LS_DIR + 'Skill_Guiding_Stars.png',
+  'Covenant':                 _LS_DIR + 'Skill_Covenant.png',
 };
 
 const _RANKS = ['B','A','S','SS','SSS'];

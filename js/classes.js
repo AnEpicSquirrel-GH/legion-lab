@@ -16,7 +16,8 @@ const CLASS_FACTIONS = [
   { faction: 'Friends World',  classes: ['Kinesis'] },
   { faction: 'Jianghu',        classes: ['Lynn', 'Mo Xuan'] },
   { faction: 'Transcendent',   classes: ['Zero'] },
-  { faction: 'Shine',          classes: ['Sia Astelle'] },
+  { faction: 'Shine',          classes: ['Erel Light', 'Sia Astelle'] },
+  { faction: 'Demon',          classes: ['Lethe'] },
 ];
 
 // ── Job name → gear category ─────────────────────────────────────
@@ -27,13 +28,13 @@ const CLASS_CATEGORY = {
   Adele: 'Warrior', Zero: 'Warrior', Hayato: 'Warrior',
   'Dawn Warrior': 'Warrior', Blaster: 'Warrior',
   'Demon Slayer': 'Warrior', 'Demon Avenger': 'Warrior',
-  Ren: 'Warrior',
+  Ren: 'Warrior', 'Erel Light': 'Warrior',
   // Mages
   'Arch Mage (Fire, Poison)': 'Mage', 'Arch Mage (Ice, Lightning)': 'Mage',
   Bishop: 'Mage', Evan: 'Mage', Luminous: 'Mage',
   Kanna: 'Mage', Illium: 'Mage', Lara: 'Mage',
   'Battle Mage': 'Mage', Kinesis: 'Mage', 'Blaze Wizard': 'Mage',
-  'Sia Astelle': 'Mage', Lynn: 'Mage',
+  'Sia Astelle': 'Mage', Lynn: 'Mage', Lethe: 'Mage',
   // Archers
   Bowmaster: 'Archer', Marksman: 'Archer', Pathfinder: 'Archer',
   'Wild Hunter': 'Archer', 'Wind Archer': 'Archer', Kain: 'Archer',
@@ -349,9 +350,19 @@ const CLASS_WEAPON_DATA = {
     secondary:   'Imugi Gem',             // TBC
   },
   'Sia Astelle': {
-    faction:     'Shine',             // TBC — faction not confirmed
+    faction:     'Shine',
     weaponTypes: ['Celestial Light'],
     secondary:   'Compass',
+  },
+  'Erel Light': {
+    faction:     'Shine',
+    weaponTypes: ['Gram'],
+    secondary:   'Keir',   // wiki: Keir exclusive to Erel Light
+  },
+  'Lethe': {
+    faction:     'Demon',
+    weaponTypes: ['Dominium'],
+    secondary:   'Quill',   // wiki: Quill exclusive to Lethe
   },
   'Lynn': {
     faction:     'Anima',
@@ -414,6 +425,8 @@ const CLASS_SILVER_EMBLEM = {
   'Zero':                       'Eternal Time Emblem',
   'Ren':                        'Silver Sword Emblem',
   'Sia Astelle':                'Silver Guardian Emblem',
+  'Erel Light':                 'Silver Knight Emblem',   // not Adele's "Silver Knight's Emblem"
+  'Lethe':                      'Silver Summoner Emblem',
   'Lynn':                       'Silver Forest Emblem',
 };
 
@@ -480,5 +493,7 @@ const CLASS_GOLD_EMBLEM = {
   'Zero':                       'Eternal Time Emblem',
   'Ren':                        'Gold Sword Emblem',
   'Sia Astelle':                'Gold Guardian Emblem',
+  'Erel Light':                 'Gold Knight Emblem',   // not Adele's "Gold Knight's Emblem"
+  'Lethe':                      'Gold Summoner Emblem',
   'Lynn':                       'Gold Forest Emblem',
 };
