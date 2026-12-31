@@ -21,12 +21,12 @@ const WEAPON_TIER_ITEMS = {
   },
 
   'Wand': {
-    Pensalir:   { label: 'Utgard Wand',                     icon: 'Utgard_Staff' },           // no Wand-specific Utgard icon in set
-    Fafnir:     { label: 'Fafnir Mana Taker',               icon: 'Fafnir_Mana_Crown' },          // no Mana Taker icon; using Staff icon
-    Sweetwater: { label: 'Sweetwater Wand',                 icon: 'Sweetwater_Staff' },
-    Absolab:    { label: 'AbsoLab Spellsong Wand',          icon: 'AbsoLab_Spellsong_Staff' },
-    Arcane:     { label: 'Arcane Umbra Wand',               icon: 'Arcane_Umbra_Staff' },
-    Pitched:    { label: 'Genesis Wand',                    icon: 'Genesis_Staff' },
+    Pensalir:   { label: 'Utgard Wand',                     icon: 'Utgard_Wand' },
+    Fafnir:     { label: 'Fafnir Mana Taker',               icon: 'Fafnir_Mana_Taker' },
+    Sweetwater: { label: 'Sweetwater Wand',                 icon: 'Sweetwater_Wand' },
+    Absolab:    { label: 'AbsoLab Spellsong Wand',          icon: 'AbsoLab_Spellsong_Wand' },
+    Arcane:     { label: 'Arcane Umbra Wand',               icon: 'Arcane_Umbra_Wand' },
+    Pitched:    { label: 'Genesis Wand',                    icon: 'Genesis_Wand' },
     Eternal:    { label: 'Destiny Wand',                    icon: 'Destiny_Wand' },
   },
 
@@ -93,7 +93,7 @@ const WEAPON_TIER_ITEMS = {
   },
 
   'Two-handed Sword': {
-    Pensalir:   { label: 'Utgard Two-handed Sword',         icon: 'Utgard_Giantslayer_Sword' },
+    Pensalir:   { label: 'Utgard Two-handed Sword',         icon: 'Utgard_Two-handed_Sword' },
     Fafnir:     { label: 'Fafnir Penitent Tears',           icon: 'Fafnir_Penitent_Tears' },
     Sweetwater: { label: 'Sweetwater Two-handed Sword',     icon: 'Sweetwater_Two-handed_Sword' },
     Absolab:    { label: 'AbsoLab Broad Saber',             icon: 'AbsoLab_Broad_Saber' },
@@ -189,7 +189,7 @@ const WEAPON_TIER_ITEMS = {
     Absolab:    { label: 'AbsoLab Pile God',                icon: 'AbsoLab_Pile_God' },
     Arcane:     { label: 'Arcane Umbra Ellaha',             icon: 'Arcane_Umbra_Ellaha' },
     Pitched:    { label: 'Genesis Ellaha',                  icon: 'Genesis_Ellaha' },
-    Eternal:    { label: 'Destiny Ellaha',                  icon: 'Genesis_Ellaha' },             // no Destiny Ellaha icon; using Genesis
+    Eternal:    { label: 'Destiny Ellaha',                  icon: 'Destiny_Ellaha' },
   },
 
   'Katana': {
@@ -317,8 +317,8 @@ const WEAPON_TIER_ITEMS = {
 
   'Whip Blade': {
     Pensalir:   { label: 'Utgard Whip Blade',               icon: 'Utgard_Energy_Chain' },
-    Fafnir:     { label: 'Fafnir Whip Blade',               icon: 'AbsoLab_Whip_Blade' },         // no Fafnir Whip Blade icon
-    Sweetwater: { label: 'Sweetwater Whip Blade',           icon: 'AbsoLab_Whip_Blade' },         // no Sweetwater Whip Blade icon
+    Fafnir:     { label: 'Fafnir Whip Blade',               icon: 'Fafnir_Split_Edge' },
+    Sweetwater: { label: 'Sweetwater Whip Blade',           icon: 'Sweetwater_Chain_Sword' },
     Absolab:    { label: 'AbsoLab Whip Blade',              icon: 'AbsoLab_Whip_Blade' },
     Arcane:     { label: 'Arcane Umbra Whip Blade',         icon: 'Arcane_Umbra_Energy_Chain' },
     Pitched:    { label: 'Genesis Whip Blade',              icon: 'Genesis_Energy_Chain' },
@@ -347,12 +347,12 @@ const WEAPON_TIER_ITEMS = {
   },
 
   'Chakram': {
-    Pensalir:   { label: 'Utgard Chakram',                  icon: 'Arcane_Umbra_Chakram' },  // TBC — earliest icon
+    Pensalir:   { label: 'Utgard Chakram',                  icon: 'Utgard_Cetus' },
     Fafnir:     { label: 'Fafnir Chakram',                  icon: 'Fafnir_Chakram' },
     Sweetwater: { label: 'Sweetwater Chakram',              icon: 'Sweetwater_Chakram' },
     Absolab:    { label: 'AbsoLab Chakram',                 icon: 'AbsoLab_Chakram' },
     Arcane:     { label: 'Arcane Umbra Chakram',            icon: 'Arcane_Umbra_Chakram' },
-    Pitched:    { label: 'Genesis Chakram',                 icon: 'Arcane_Umbra_Chakram' },       // no Genesis Chakram icon available
+    Pitched:    { label: 'Genesis Chakram',                 icon: 'Genesis_Eclipse' },
     Eternal:    { label: 'Destiny Chakram',                 icon: 'Destiny_Chakram' },
   },
 
@@ -447,8 +447,8 @@ const WEAPON_TIER_ITEMS = {
     'Ancient Bow': 'Frozen_Ancient_Bow',
     'Dual Bowguns': 'Frozen_Twin_Angels',
     'Whispershot': 'Frozen_Whispershot',
-    'Claw': 'Frozen_Cutter',
-    'Dagger': 'Frozen_Devil_Sword',
+    'Claw': 'Frozen_Steer',
+    'Dagger': 'Frozen_Cutter',
     'Cane': 'Frozen_Cane',
     'Whip Blade': 'Frozen_Chain_Sword',
     'Chain': 'Frozen_Nova_Chain',

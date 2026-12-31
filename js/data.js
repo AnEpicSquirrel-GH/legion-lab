@@ -263,7 +263,7 @@ const SLOT_ITEMS = {
     { label: 'Ruin Force Shield',            tier: 'PrincessNo', cls: ['Demon Slayer', 'Demon Avenger'] },
     // ── Dual Blade Kataras ──
     { label: 'Utgard Katara',                tier: 'Pensalir',  cls: ['Dual Blade'], hasStars: true },
-    { label: 'Sweetwater Katara',            tier: 'Pensalir',  cls: ['Dual Blade'], hasStars: true },
+    { label: 'Sweetwater Katara',            tier: 'Sweetwater', cls: ['Dual Blade'], hasStars: true },
     { label: 'Fafnir Rapid Edge',            tier: 'Fafnir',    cls: ['Dual Blade'], hasStars: true },
     { label: 'AbsoLab Katara',               tier: 'Absolab',   cls: ['Dual Blade'], hasStars: true },
     { label: 'Arcane Umbra Katara',          tier: 'Arcane',    cls: ['Dual Blade'], hasStars: true },
@@ -335,6 +335,7 @@ const SLOT_ITEMS = {
     { label: 'Seven Days Badge',             tier: 'Absolab',  hasStars: false },
     { label: 'Ghost Ship Exorcist Badge',    tier: 'Arcane',   hasStars: true  },
     { label: 'Sengoku High Badge',           tier: 'Arcane',   hasStars: true  },
+    { label: "Inspector's Mapae",            tier: 'Arcane',   hasStars: true  },
     { label: 'Genesis Badge',                tier: 'Pitched',  hasStars: false },
   ],
   'Ring 1': _RING_ITEMS,
@@ -447,6 +448,7 @@ const ITEM_MAX_STARS_OVERRIDES = {
   // Badges
   'Ghost Ship Exorcist Badge': 22,
   'Sengoku High Badge': 22,
+  "Inspector's Mapae": 22,
   // Sweetwater (Lv 160 but capped 15 on wiki)
   'Sweetwater Shoes': 15,
   'Sweetwater Gloves': 15,
@@ -938,7 +940,7 @@ const GEAR_SETS = {
       return out;
     })(),
     effects: {
-      2: ['All Stats: +20', 'Weapon Attack: +20', 'Magic Attack: +20'],
+      2: ['All Stats: +25', 'Weapon Attack: +20', 'Magic Attack: +20'],
       3: ['All Stats: +75', 'Weapon Attack: +35', 'Magic Attack: +35'],
       4: ['All Stats: +95', 'Weapon Attack: +48', 'Magic Attack: +48'],
       5: ['Defense: +100'],
