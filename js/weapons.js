@@ -81,6 +81,17 @@ const WEAPON_TIER_ITEMS = {
     Eternal:    { label: 'Destiny Celestial Light',         icon: 'Destiny_Celestial_Light' },
   },
 
+  'Dominium': {
+    // Lethe — used in conjunction with Quill secondary
+    Pensalir:   { label: 'Utgard Decree',                   icon: 'Utgard_Decree' },
+    Fafnir:     { label: 'Fafnir Edict',                    icon: 'Fafnir_Edict' },
+    Sweetwater: { label: 'Sweetwater Dominium',             icon: 'Sweetwater_Dominium' },
+    Absolab:    { label: 'AbsoLab Treatise',                icon: 'AbsoLab_Treatise' },
+    Arcane:     { label: 'Arcane Umbra Dictio',             icon: 'Arcane_Umbra_Dictio' },
+    Pitched:    { label: 'Genesis Dominium',                icon: 'Genesis_Dominium' },
+    Eternal:    { label: 'Destiny Dominium',                icon: 'Destiny_Dominium' },
+  },
+
   // ── Warrior ────────────────────────────────────────────────────
   'One-handed Sword': {
     Pensalir:   { label: 'Utgard Saber',                    icon: 'Utgard_Saber' },
@@ -231,6 +242,17 @@ const WEAPON_TIER_ITEMS = {
     Arcane:     { label: 'Arcane Umbra Illusory Sword',     icon: 'Arcane_Umbra_Illusory_Sword' },
     Pitched:    { label: 'Genesis Sword',                   icon: 'Genesis_Sword' },
     Eternal:    { label: 'Destiny Sword',                   icon: 'Destiny_Sword' },
+  },
+
+  'Gram': {
+    // Erel Light — used in conjunction with Keir secondary
+    Pensalir:   { label: 'Utgard Gram',                     icon: 'Utgard_Gram' },
+    Fafnir:     { label: 'Fafnir Gram',                     icon: 'Fafnir_Gram' },
+    Sweetwater: { label: 'Sweetwater Gram',                 icon: 'Sweetwater_Gram' },
+    Absolab:    { label: 'AbsoLab Gram',                    icon: 'AbsoLab_Gram' },
+    Arcane:     { label: 'Arcane Umbra Gram',               icon: 'Arcane_Umbra_Gram' },
+    Pitched:    { label: 'Genesis Gram',                    icon: 'Genesis_Gram' },
+    Eternal:    { label: 'Destiny Gram',                    icon: 'Destiny_Gram' },
   },
 
   // ── Archer ─────────────────────────────────────────────────────
@@ -429,6 +451,8 @@ const WEAPON_TIER_ITEMS = {
     'Lucent Gauntlet': 'Frozen_Lucent_Gauntlet',
     'Psy-limiter': 'Frozen_Psy-limiter',
     'Celestial Light': 'Frozen_Celestial_Light',
+    'Dominium': 'Frozen_Volumen_Noctis',
+    'Gram': 'Frozen_Gram',
     'One-handed Sword': 'Frozen_Sword_(One-handed_Sword)',
     'Two-handed Sword': 'Frozen_Two-handed_Sword',
     'One-handed Blunt': 'Frozen_Mace',
