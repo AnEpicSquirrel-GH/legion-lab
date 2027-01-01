@@ -401,6 +401,7 @@ body {
   top: 6px;
 }
 /* collapsed: arrow, hamburger/checkbox and view button share 52px */
+.char-section.collapsed .row-meta { padding: 4px 4px 8px; }  /* evens out the gaps between the three */
 .char-section.collapsed .row-meta .toggle-btn { top: 2px; }
 .char-section.collapsed .drag-handle { padding: 0 2px; }
 .char-section.collapsed .row-select-cb { margin: 0; }
@@ -2245,7 +2246,9 @@ body.symbol-spinners-enabled .symbol-spinner { display: flex; }
 /* White means Potential, so the grey Starforce icon only brightens a little on hover */
 .gear-view-btn:hover { color: #b8b8b8; }
 .potential-view .gear-view-btn { color: #fff; }
-.char-section.collapsed .gear-view-btn { bottom: 2px; padding: 1px; }
+/* Same visual size as the arrow and the menu icon above it */
+.gear-view-btn svg { width: 10px; height: 10px; }
+.char-section.collapsed .gear-view-btn { bottom: 2px; }
 /* Bonus Potential has its own color, because compact and collapsed rows show no header */
 .bonus-view .gear-view-btn,
 .bonus-view .pot-cell .ia-header,
